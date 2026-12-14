@@ -50,3 +50,6 @@ ui-prototypes/
 mockups/
 variants/
 design-ref/
+
+.vercel
+.env*

@@ -1,0 +1,34 @@
+import { z } from "zod";
+import { CURRENCIES, toMinor } from "@/lib/money";
+import { extractJson, VISION_MODEL, type Llm } from "./llm";
+import type { ReceiptReading } from "./types";
+
+const ReceiptSchema = z.object({
+  merchant: z.string().max(60).nullable().catch(null),
+  currency: z.enum(CURRENCIES).nullable().catch(null),
+  items: z
+    .array(z.object({ name: z.string().min(1).max(60), qty: z.number().positive().max(99).catch(1), total: z.number() }))
+    .max(40),
+  total: z.number().positive(),
+});
+
+const PROMPT = `Read this shop or restaurant receipt. Return ONLY JSON:
+{"merchant":STRING|null,"currency":"PLN"|"EUR"|"USD"|"GBP"|null,"items":[{"name":SHORT_NAME,"qty":NUMBER,"total":LINE_TOTAL}],"total":GRAND_TOTAL}
+Rules: one entry per purchased line, line total includes its quantity, discounts as negative lines, skip tax summaries, card slips, change and subtotal lines. Numbers with a comma decimal (12,50) mean 12.50. Short item names a person would recognise ("Pierogi", "House red 0.5l").`;
+
+export async function readReceipt(llm: Llm, imageUrl: string): Promise<ReceiptReading> {
+  const { text } = await llm.complete({
+    purpose: "receipt",
+    model: VISION_MODEL,
+    maxTokens: 1200,
+    timeoutMs: 25000,
+    messages: [{ role: "user", content: [{ type: "text", text: PROMPT }, { type: "image_url", image_url: { url: imageUrl } }] }],
+  });
+  const parsed = ReceiptSchema.parse(extractJson(text));
+  return {
+    merchant: parsed.merchant,
+    currency: parsed.currency,
+    items: parsed.items.filter((i) => i.total !== 0).map((i) => ({ name: i.qty > 1 ? `${i.name} ×${i.qty}` : i.name, minor: toMinor(i.total) })),
+    totalMinor: toMinor(parsed.total),
+  };
+}
