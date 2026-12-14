@@ -82,7 +82,7 @@ async function handleMessage(inb: InboundMessage, deps: Deps): Promise<OutboundA
     return out;
   }
   if (quick?.kind === "join") {
-    await onJoin(ctx, quick.code);
+    await onJoin(ctx, quick.code, quick.key);
     return out;
   }
 
@@ -433,10 +433,13 @@ async function onNewTab(ctx: Ctx, name: string, currency: Currency | null) {
   ctx.out.push({ kind: "link", url: `${baseUrl}/j/${tab.code}?k=${tab.secret}` });
 }
 
-async function onJoin(ctx: Ctx, code: string) {
+/** Short key that must accompany a tab code in an SMS join, so codes alone can't be guessed into. */
+export const joinKey = (tab: Pick<Tab, "secret">) => tab.secret.slice(0, 6);
+
+async function onJoin(ctx: Ctx, code: string, key: string | null) {
   const { store } = ctx.deps;
   const tab = await store.getTabByCode(code);
-  if (!tab) {
+  if (!tab || key !== joinKey(tab)) {
     ctx.out.push({ kind: "text", text: copy.noSuchTab(code) });
     return;
   }
@@ -467,7 +470,8 @@ async function onUndo(ctx: Ctx) {
     return;
   }
   const exps = await store.listExpenses(ctx.tab.id);
-  const mine = [...exps].reverse().find((e) => ctx.me && e.createdByMemberId === ctx.me.id) ?? (ctx.inb.isGroup ? undefined : exps.at(-1));
+  // Only your own entries: nobody quietly deletes someone else's expense.
+  const mine = [...exps].reverse().find((e) => ctx.me && e.createdByMemberId === ctx.me.id);
   if (!mine) {
     ctx.out.push({ kind: "text", text: copy.nothingToUndo() });
     return;

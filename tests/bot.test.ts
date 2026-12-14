@@ -191,8 +191,10 @@ describe("shared tab by code (direct chats)", () => {
     const opened = await a("new tab Christmas Eve");
     const code = texts(opened)[0].match(/code is ([A-Z]+-\d{4})/)![1];
     expect(opened.some((x) => x.kind === "link" && x.url.includes(`/j/${code}`))).toBe(true);
+    const tab = (await store.getTabByCode(code))!;
 
-    expect(texts(await b(`JOIN ${code}`))[0]).toMatch(/What should I call you/);
+    expect(texts(await b(`JOIN ${code}`))[0]).toMatch(/invite link/); // the code alone is not enough
+    expect(texts(await b(`JOIN ${code} ${tab.secret.slice(0, 6)}`))[0]).toMatch(/What should I call you/);
     expect(texts(await b("Bartek"))[0]).toMatch(/Bartek/);
 
     const out = await a("paid 200 for groceries");

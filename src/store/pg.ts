@@ -131,7 +131,7 @@ export class PgStore implements Store {
     const [r] = await this.db.select().from(s.members).where(and(eq(s.members.tabId, tabId), eq(s.members.personHash, personHash)));
     return r ? toMember(r) : null;
   }
-  async ensureMember(tabId: string, name: string, joinedVia: string, personHash?: string | null) {
+  async ensureMember(tabId: string, name: string, joinedVia: string, personHash?: string | null): Promise<Member> {
     const pretty = displayName(name);
     const key = nameKey(pretty);
     const [existing] = await this.db.select().from(s.members).where(and(eq(s.members.tabId, tabId), eq(s.members.nameKey, key)));

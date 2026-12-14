@@ -46,11 +46,11 @@ export type NluContext = {
 };
 
 /** Messages Penny understands without asking a model: fast, free and exact. */
-export function quickIntent(text: string): Intent | { kind: "join"; code: string } | { kind: "start" } | null {
+export function quickIntent(text: string): Intent | { kind: "join"; code: string; key: string | null } | { kind: "start" } | null {
   const t = text.trim();
   if (/^(start|hi|hello|hey|hej|cześć|czesc)[!. ]*$/i.test(t)) return { kind: "start" };
-  const join = t.match(/^join\s+([a-z]+-\d{4})\b/i);
-  if (join) return { kind: "join", code: join[1].toUpperCase() };
+  const join = t.match(/^join\s+([a-z]+-\d{4})(?:\s+([A-Za-z0-9_-]{6,16}))?/i);
+  if (join) return { kind: "join", code: join[1].toUpperCase(), key: join[2] ?? null };
   if (/^(help|\?|what can you do\??)$/i.test(t)) return { kind: "help" };
   if (/^(penny[,!:]?\s*)?(undo|scratch that|delete (that|the last( one)?))[.!]*$/i.test(t)) return { kind: "undo" };
   if (/^(penny[,!:]?\s*)?(who owes (what|who)|settle( up)?|balances?|the tab|how do we stand|what do i owe)\??[.!]*$/i.test(t)) return { kind: "plan" };

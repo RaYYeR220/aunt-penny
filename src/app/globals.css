@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ground: #f6f5f1;
+  --ink: #16140f;
+  --muted: #6d685d;
+  --line: rgb(22 20 15 / 0.1);
+  --card: #ffffff;
+  --accent: #c2362b;
+  --pine: #1f4d3a;
+  --bubble-penny: #e9e7e1;
+  --bubble-me: #2f6df6;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-accent: var(--accent);
+  --color-pine: var(--pine);
+  --color-bubble-penny: var(--bubble-penny);
+  --color-bubble-me: var(--bubble-me);
+  --font-sans: var(--font-figtree);
+  --font-mono: var(--font-jetbrains);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-figtree), system-ui, sans-serif;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes peel {
+  0% {
+    opacity: 0;
+    transform: rotate(-18deg) scale(1.8);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(6deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+}
+.peel {
+  animation: peel 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fall {
+  to {
+    transform: translate3d(var(--dx), 110vh, 0) rotate(var(--rot));
+    opacity: 0.9;
+  }
+}
+.confetti {
+  position: fixed;
+  top: -12px;
+  width: 7px;
+  height: 11px;
+  border-radius: 1px;
+  pointer-events: none;
+  animation: fall var(--dur) cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+  z-index: 50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .peel,
+  .confetti {
+    animation: none !important;
+  }
 }
