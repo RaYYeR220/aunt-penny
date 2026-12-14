@@ -553,7 +553,7 @@ async function onReceipt(ctx: Ctx, imageUrl: string) {
 async function handleVote(inb: InboundVote, deps: Deps): Promise<OutboundAction[]> {
   const { store } = deps;
   const ref = await store.getMessageRef(inb.pollMessageId);
-  if (!ref || ref.kind !== "receipt_poll") return [];
+  if (!ref || ref.kind !== "receipt_poll" || ref.chatId !== inb.chatId) return []; // votes only count in the chat that holds the poll
   const receipt = await store.getReceipt(String(ref.ref.receiptId));
   if (!receipt || receipt.status !== "claiming") return [];
   // The channel stores option id -> item index when it sends the poll.

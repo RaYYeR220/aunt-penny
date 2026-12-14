@@ -46,5 +46,7 @@ export function redact(text: string): string {
   return text
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]")
     .replace(/\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b/g, "[iban]")
-    .replace(/\+?\d[\d\s().-]{7,}\d/g, "[phone]");
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, "[phone]")
+    .replace(/\b(?:revolut\.me|paypal\.me|venmo\.com\/u|cash\.app)\/\S+/gi, "[pay link]")
+    .replace(/(^|\s)@[\w.]{2,}/g, "$1[handle]");
 }

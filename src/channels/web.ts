@@ -52,8 +52,7 @@ export async function executeWeb(chatId: string, actions: OutboundAction[], stor
         out.push({ kind: "sticker", messageId: a.messageId, emoji: a.emoji });
         break;
       case "notify":
-        out.push({ kind: "notify", chatId: a.chatId, text: a.text });
-        break;
+        break; // updates for other people's chats never go to a browser
     }
   }
   return out;

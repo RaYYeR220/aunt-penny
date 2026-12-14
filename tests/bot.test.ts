@@ -231,6 +231,10 @@ describe("webhook plumbing", () => {
     expect(vote).toMatchObject({ type: "poll_vote", pollMessageId: "poll1", optionId: "opt1", added: true });
   });
 
+  it("redacts pay links and @handles", () => {
+    expect(redact("my revolut is @tomek_w, or revolut.me/tomek_w")).toBe("my revolut is [handle], or [pay link]");
+  });
+
   it("redacts phones, emails and IBANs", () => {
     expect(redact("call +48 600 123 456 or a@b.co, IBAN PL61 1090 1014 0000 0712 1981 2874")).toBe("call [phone] or [email], IBAN [iban]");
   });
