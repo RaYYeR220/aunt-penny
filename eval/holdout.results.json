@@ -1,0 +1,293 @@
+{
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "cases": 15,
+  "penny": {
+    "correct": 14,
+    "rate": 93.3
+  },
+  "baseline": {
+    "correct": 2,
+    "rate": 13.3
+  },
+  "seconds": 13.4,
+  "ranAt": "2026-12-17T12:34:02.099Z",
+  "rows": [
+    {
+      "text": "Olek bought the ferry tickets, 210",
+      "expect": {
+        "kind": "expense",
+        "payer": "Olek",
+        "amount": 210
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Olek",
+        "amount": 210,
+        "currency": "PLN",
+        "description": "ferry tickets",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "taxi 54 split with Tomek",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 54,
+        "among": [
+          "me",
+          "Tomek"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Marta",
+        "amount": 54,
+        "currency": "PLN",
+        "description": "taxi",
+        "among": [
+          "Marta",
+          "Tomek"
+        ],
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "kupiłam choinkę za 150",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 150
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Marta",
+        "amount": 150,
+        "currency": "PLN",
+        "description": "choinkę",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "Kasia paid €22 for the museum, only her and me",
+      "expect": {
+        "kind": "expense",
+        "payer": "Kasia",
+        "amount": 22,
+        "currency": "EUR",
+        "among": [
+          "Kasia",
+          "me"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Kasia",
+        "amount": 22,
+        "currency": "EUR",
+        "description": "museum",
+        "among": [
+          "Kasia",
+          "Marta"
+        ],
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "dinner was 380, everyone except Olek who wasn't there",
+      "expect": {
+        "kind": "expense",
+        "amount": 380,
+        "except": [
+          "Olek"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Marta",
+        "amount": 380,
+        "currency": "PLN",
+        "description": "dinner",
+        "among": "all",
+        "except": [
+          "Olek"
+        ],
+        "confidence": 0.9
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "what's the damage?",
+      "expect": {
+        "kind": "plan"
+      },
+      "penny": {
+        "kind": "chat",
+        "addressed": true
+      },
+      "pennyOk": false,
+      "baselineOk": false
+    },
+    {
+      "text": "sent Tomek his 14 zł",
+      "expect": {
+        "kind": "paid",
+        "from": "me",
+        "to": "Tomek",
+        "amount": 14
+      },
+      "penny": {
+        "kind": "paid",
+        "from": "Marta",
+        "to": "Tomek",
+        "amount": 14
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "Kasia paid me back",
+      "expect": {
+        "kind": "paid",
+        "from": "Kasia",
+        "to": "me"
+      },
+      "penny": {
+        "kind": "paid",
+        "from": "Kasia",
+        "to": "me",
+        "amount": null
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "my iban is PL61 1090 1014 0000 0712 1981 2874",
+      "expect": {
+        "kind": "pay_handle"
+      },
+      "penny": {
+        "kind": "pay_handle",
+        "handles": [
+          {
+            "kind": "iban",
+            "value": "PL61 1090 1014 0000 0712 1981 2874"
+          }
+        ]
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "it's Marta here",
+      "expect": {
+        "kind": "set_name",
+        "name": "Marta"
+      },
+      "penny": {
+        "kind": "set_name",
+        "name": "Marta"
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "ok see you tomorrow",
+      "expect": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "penny": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "Tomek grabbed 2 pizzas at 39 each",
+      "expect": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 78
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 78,
+        "currency": "PLN",
+        "description": "2 pizzas",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "remove the last one, it was a mistake",
+      "expect": {
+        "kind": "undo"
+      },
+      "penny": {
+        "kind": "undo"
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "$18 lunch for me and Olek",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 18,
+        "currency": "USD",
+        "among": [
+          "me",
+          "Olek"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Marta",
+        "amount": 18,
+        "currency": "USD",
+        "description": "lunch",
+        "among": [
+          "Marta",
+          "Olek"
+        ],
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "penny, show me everything we've logged",
+      "expect": {
+        "kind": "list"
+      },
+      "penny": {
+        "kind": "list"
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    }
+  ]
+}

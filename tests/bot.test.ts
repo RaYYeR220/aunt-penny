@@ -355,3 +355,31 @@ describe("pay details stay private", () => {
     expect(dm && dm.kind === "notify" && dm.text).toMatch(/revolut\.me\/tomek_w/);
   });
 });
+
+describe("pay details in direct threads", () => {
+  it("shows a pay link only to the person who owes it", async () => {
+    const d = deps(
+      scripted({
+        "new tab Ski": { kind: "new_tab", name: "Ski", currency: null },
+        "my revolut is @anna": { kind: "pay_handle", handles: [{ kind: "revolut", value: "@anna" }] },
+        "paid 300 for the cabin": { kind: "expense", payer: "me", amount: 300, currency: null, description: "the cabin", among: "all", except: [], confidence: 0.9 },
+        "who owes what?": { kind: "plan" },
+      }),
+    );
+    const as = (who: string, chatId: string, text: string) => handle(msg({ who, chatId, isGroup: false, text }), d);
+    await as("Anna", "dm-anna", "START");
+    await as("Anna", "dm-anna", "Anna");
+    const opened = await as("Anna", "dm-anna", "new tab Ski");
+    const code = texts(opened)[0].match(/code is ([A-Z]+-\d{4})/)![1];
+    const tab = (await store.getTabByCode(code))!;
+    for (const [who, chat] of [["Ben", "dm-ben"], ["Cleo", "dm-cleo"]]) {
+      await as(who, chat, `JOIN ${code} ${tab.secret.slice(0, 6)}`);
+      await as(who, chat, who);
+    }
+    await as("Anna", "dm-anna", "my revolut is @anna");
+    await as("Anna", "dm-anna", "paid 300 for the cabin");
+    const ben = texts(await as("Ben", "dm-ben", "who owes what?")).join("\n");
+    expect(ben).toMatch(/Ben → Anna: 100 zł\nrevolut\.me\/anna/);
+    expect(ben).not.toMatch(/Cleo → Anna: 100 zł\nrevolut/);
+  });
+});

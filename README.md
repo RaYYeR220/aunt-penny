@@ -28,6 +28,10 @@ Most split apps pair the biggest debtor with the biggest creditor until everyone
 
 The property tests check the result against an independent backtracking solver on random balances, and check that every plan zeroes every balance and never emits a zero transfer.
 
+## Does it understand people?
+
+On 40 hand-labelled holiday messages in English and Polish, Penny reads 39 correctly (97.5%); on 15 held-out messages written before the last prompt change, 14 (93.3%). A keyword parser that grabs the first number and assumes the sender paid scores 32.5% and 13.3%. Cases, grader and results are in `eval/`; every claim is listed with its evidence in [CLAIMS.md](CLAIMS.md).
+
 ## How it works
 
 ```
@@ -82,6 +86,7 @@ npm test
 - Native polls, stickers, tapbacks and effects are iMessage features. SMS and RCS members get plain text and can use the tab page.
 - The number is a Linq sandbox line: someone has to text it first before it can reply.
 - Above 16 people with a non-zero balance the plan falls back to greedy matching (still correct, maybe not minimal).
+- One message with two payers ("Marta and I paid 50 each") is booked as one payment; send two messages.
 
 ## License
 

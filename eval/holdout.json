@@ -1,0 +1,23 @@
+{
+  "members": ["Kasia", "Tomek", "Marta", "Olek"],
+  "sender": "Marta",
+  "currency": "PLN",
+  "note": "Written before the prompt fix on 2026-12-17 and never used to tune it.",
+  "cases": [
+    { "text": "Olek bought the ferry tickets, 210", "expect": { "kind": "expense", "payer": "Olek", "amount": 210 } },
+    { "text": "taxi 54 split with Tomek", "expect": { "kind": "expense", "payer": "me", "amount": 54, "among": ["me", "Tomek"] } },
+    { "text": "kupiłam choinkę za 150", "expect": { "kind": "expense", "payer": "me", "amount": 150 } },
+    { "text": "Kasia paid €22 for the museum, only her and me", "expect": { "kind": "expense", "payer": "Kasia", "amount": 22, "currency": "EUR", "among": ["Kasia", "me"] } },
+    { "text": "dinner was 380, everyone except Olek who wasn't there", "expect": { "kind": "expense", "amount": 380, "except": ["Olek"] } },
+    { "text": "what's the damage?", "expect": { "kind": "plan" } },
+    { "text": "sent Tomek his 14 zł", "expect": { "kind": "paid", "from": "me", "to": "Tomek", "amount": 14 } },
+    { "text": "Kasia paid me back", "expect": { "kind": "paid", "from": "Kasia", "to": "me" } },
+    { "text": "my iban is PL61 1090 1014 0000 0712 1981 2874", "expect": { "kind": "pay_handle" } },
+    { "text": "it's Marta here", "expect": { "kind": "set_name", "name": "Marta" } },
+    { "text": "ok see you tomorrow", "expect": { "kind": "chat", "addressed": false } },
+    { "text": "Tomek grabbed 2 pizzas at 39 each", "expect": { "kind": "expense", "payer": "Tomek", "amount": 78 } },
+    { "text": "remove the last one, it was a mistake", "expect": { "kind": "undo" } },
+    { "text": "$18 lunch for me and Olek", "expect": { "kind": "expense", "payer": "me", "amount": 18, "currency": "USD", "among": ["me", "Olek"] } },
+    { "text": "penny, show me everything we've logged", "expect": { "kind": "list" } }
+  ]
+}

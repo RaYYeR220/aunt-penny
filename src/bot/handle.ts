@@ -377,13 +377,18 @@ async function onPlan(ctx: Ctx) {
     const toPerson = to?.personHash ? await store.getPerson(to.personHash) : null;
     const fromPerson = from?.personHash ? await store.getPerson(from.personHash) : null;
     const link = payLink(toPerson?.payHandles, t.minor, tab.baseCurrency);
-    // Pay details are private: in a group they go to the debtor's direct thread, never into the group.
-    let pay = link;
-    if (ctx.inb.isGroup && link) {
-      if (fromPerson?.directChatId) {
-        ctx.out.push({ kind: "notify", chatId: fromPerson.directChatId, text: copy.payPrivately(to?.name ?? "?", formatMoney(t.minor, tab.baseCurrency), link) });
-        pay = copy.payLinkSent();
-      } else pay = copy.payLinkAsk(to?.name ?? "?");
+    // Pay details are private. Only the person who owes sees them, in their own thread or on their own page;
+    // asked in a group, they go to the debtor directly; anyone else sees nothing.
+    let pay: string | undefined;
+    if (link) {
+      const askerOwes = ctx.me?.id === t.from;
+      if (askerOwes && !ctx.inb.isGroup) pay = link;
+      else if (ctx.inb.isGroup) {
+        if (fromPerson?.directChatId) {
+          ctx.out.push({ kind: "notify", chatId: fromPerson.directChatId, text: copy.payPrivately(to?.name ?? "?", formatMoney(t.minor, tab.baseCurrency), link) });
+          pay = copy.payLinkSent();
+        } else pay = copy.payLinkAsk(to?.name ?? "?");
+      }
     }
     const line = copy.planLine(from?.name ?? "?", to?.name ?? "?", formatMoney(t.minor, tab.baseCurrency), pay);
     const mention =

@@ -62,7 +62,7 @@ const SYSTEM = `You read one chat message sent to Aunt Penny, a bot that keeps a
 
 Intents:
 - {"kind":"expense","payer":NAME|"me","amount":NUMBER,"currency":"PLN"|"EUR"|"USD"|"GBP"|null,"description":SHORT,"among":"all"|[NAMES],"except":[NAMES],"confidence":0..1}
-  Someone paid for something the group shares. "me"/"I" = the sender. "for me and Kasia" -> among ["me","Kasia"]. "everyone except Marta" -> among "all", except ["Marta"]. Currency null if not stated (zł/pln->PLN, €/eur->EUR, $->USD, £->GBP). confidence < 0.6 if it might be a private purchase or a joke.
+  Someone paid for something the group shares. payer = whoever the message says paid, bought, got, grabbed or covered it; "me" only when the sender says I/me or names nobody. "me"/"I" = the sender. "for me and Kasia" -> among ["me","Kasia"]. "split with Kasia" or "shared with Kasia" -> among ["me","Kasia"] (the sender is always in a split they describe). "everyone except Marta" -> among "all", except ["Marta"]. Quantities multiply: "3 bottles at 45 each" -> amount 135. Money nobody paid (a saving, a discount, a price seen in a shop, a budget) is NOT an expense: use chat. Currency null if not stated (zł/pln->PLN, €/eur->EUR, $->USD, £->GBP). confidence < 0.6 if it might be a private purchase or a joke.
 - {"kind":"plan"}  who owes what / settle up / balances.
 - {"kind":"paid","from":NAME|"me","to":NAME|"me","amount":NUMBER|null}  someone sent money to settle ("I paid Kasia back", "Tomek sent me 50").
 - {"kind":"set_name","name":NAME}  the sender tells their name ("I'm Kasia", "call me Tom").

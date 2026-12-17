@@ -1,0 +1,704 @@
+{
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "cases": 40,
+  "penny": {
+    "correct": 39,
+    "rate": 97.5
+  },
+  "baseline": {
+    "correct": 13,
+    "rate": 32.5
+  },
+  "seconds": 21.7,
+  "ranAt": "2026-12-17T12:34:40.562Z",
+  "rows": [
+    {
+      "text": "paid 312 for the carp and wine, everyone except Marta",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 312,
+        "currency": null,
+        "except": [
+          "Marta"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 312,
+        "currency": "PLN",
+        "description": "carp and wine",
+        "among": "all",
+        "except": [
+          "Marta"
+        ],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "Kasia got the tree, 180",
+      "expect": {
+        "kind": "expense",
+        "payer": "Kasia",
+        "amount": 180,
+        "currency": null
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Kasia",
+        "amount": 180,
+        "currency": "PLN",
+        "description": "tree",
+        "among": "all",
+        "except": [],
+        "confidence": 0.9
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "I paid €40 for mulled wine",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 40,
+        "currency": "EUR"
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 40,
+        "currency": "EUR",
+        "description": "mulled wine",
+        "among": "all",
+        "except": [],
+        "confidence": 1
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "olek covered parking 25 zł",
+      "expect": {
+        "kind": "expense",
+        "payer": "Olek",
+        "amount": 25,
+        "currency": "PLN"
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Olek",
+        "amount": 25,
+        "currency": "PLN",
+        "description": "parking",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "zapłaciłem 96,50 za pierogi dla mnie i Kasi",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 96.5,
+        "among": [
+          "me",
+          "Kasia"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 96.5,
+        "currency": "PLN",
+        "description": "pierogi",
+        "among": [
+          "me",
+          "Kasia"
+        ],
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "Marta paid for the train tickets, 248 zł, just for her and Olek",
+      "expect": {
+        "kind": "expense",
+        "payer": "Marta",
+        "amount": 248,
+        "among": [
+          "Marta",
+          "Olek"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Marta",
+        "amount": 248,
+        "currency": "PLN",
+        "description": "train tickets",
+        "among": [
+          "Marta",
+          "Olek"
+        ],
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "groceries 431,20",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 431.2
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 431.2,
+        "currency": "PLN",
+        "description": "groceries",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "I put down the chalet deposit, 1200 EUR",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 1200,
+        "currency": "EUR"
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 1200,
+        "currency": "EUR",
+        "description": "chalet deposit",
+        "among": "all",
+        "except": [],
+        "confidence": 0.9
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "$60 for the uber, split with Kasia",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 60,
+        "currency": "USD",
+        "among": [
+          "me",
+          "Kasia"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 60,
+        "currency": "USD",
+        "description": "for the uber",
+        "among": [
+          "me",
+          "Kasia"
+        ],
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "Kasia bought the secret santa wrapping paper for 32",
+      "expect": {
+        "kind": "expense",
+        "payer": "Kasia",
+        "amount": 32
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Kasia",
+        "amount": 32,
+        "currency": "PLN",
+        "description": "secret santa wrapping paper",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "who owes what?",
+      "expect": {
+        "kind": "plan"
+      },
+      "penny": {
+        "kind": "plan"
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "penny how do we stand",
+      "expect": {
+        "kind": "plan"
+      },
+      "penny": {
+        "kind": "plan"
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "ile komu jestem winny?",
+      "expect": {
+        "kind": "plan"
+      },
+      "penny": {
+        "kind": "plan"
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "can you settle us up",
+      "expect": {
+        "kind": "plan"
+      },
+      "penny": {
+        "kind": "plan"
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "I paid Kasia back",
+      "expect": {
+        "kind": "paid",
+        "from": "me",
+        "to": "Kasia"
+      },
+      "penny": {
+        "kind": "paid",
+        "from": "me",
+        "to": "Kasia",
+        "amount": null
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "Olek sent me 149",
+      "expect": {
+        "kind": "paid",
+        "from": "Olek",
+        "to": "me",
+        "amount": 149
+      },
+      "penny": {
+        "kind": "paid",
+        "from": "Olek",
+        "to": "me",
+        "amount": 149
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "przelałem Marcie 31 zł",
+      "expect": {
+        "kind": "paid",
+        "from": "me",
+        "to": "Marta",
+        "amount": 31
+      },
+      "penny": {
+        "kind": "paid",
+        "from": "Tomek",
+        "to": "Marta",
+        "amount": 31
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "just blik'd tomek",
+      "expect": {
+        "kind": "paid",
+        "to": "Tomek"
+      },
+      "penny": {
+        "kind": "paid",
+        "from": "me",
+        "to": "Tomek",
+        "amount": null
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "my revolut is @tomek_w",
+      "expect": {
+        "kind": "pay_handle"
+      },
+      "penny": {
+        "kind": "pay_handle",
+        "handles": [
+          {
+            "kind": "revolut",
+            "value": "@tomek_w"
+          }
+        ]
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "you can paypal me at paypal.me/tomekw",
+      "expect": {
+        "kind": "pay_handle"
+      },
+      "penny": {
+        "kind": "pay_handle",
+        "handles": [
+          {
+            "kind": "paypal",
+            "value": "paypal.me/tomekw"
+          }
+        ]
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "I'm Tomek by the way",
+      "expect": {
+        "kind": "set_name",
+        "name": "Tomek"
+      },
+      "penny": {
+        "kind": "set_name",
+        "name": "Tomek"
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "call me Tom",
+      "expect": {
+        "kind": "set_name",
+        "name": "Tom"
+      },
+      "penny": {
+        "kind": "set_name",
+        "name": "Tom"
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "new tab ski trip in euros",
+      "expect": {
+        "kind": "new_tab",
+        "currency": "EUR"
+      },
+      "penny": {
+        "kind": "new_tab",
+        "name": "ski trip",
+        "currency": "EUR"
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "start a tab for Kasia's birthday gift",
+      "expect": {
+        "kind": "new_tab"
+      },
+      "penny": {
+        "kind": "new_tab",
+        "name": "Kasia's birthday gift",
+        "currency": "PLN"
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "add Ania and Bartek",
+      "expect": {
+        "kind": "add_people",
+        "names": [
+          "Ania",
+          "Bartek"
+        ]
+      },
+      "penny": {
+        "kind": "add_people",
+        "names": [
+          "Ania",
+          "Bartek"
+        ]
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "scratch that, wrong amount",
+      "expect": {
+        "kind": "undo"
+      },
+      "penny": {
+        "kind": "undo"
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "what have we spent so far?",
+      "expect": {
+        "kind": "list"
+      },
+      "penny": {
+        "kind": "list"
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "see you all at 6!",
+      "expect": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "penny": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "lol who's bringing the dog",
+      "expect": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "penny": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "Penny what's the weather tomorrow",
+      "expect": {
+        "kind": "chat",
+        "addressed": true
+      },
+      "penny": {
+        "kind": "chat",
+        "addressed": true
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "I paid 12 for my own coffee haha",
+      "expect": {
+        "kind": "not_logged"
+      },
+      "penny": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "the 2 for 1 deal saved us 30",
+      "expect": {
+        "kind": "chat"
+      },
+      "penny": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "Marta and I paid 50 each for the cheese board",
+      "expect": {
+        "kind": "expense",
+        "amount": 50
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 100,
+        "currency": "PLN",
+        "description": "cheese board",
+        "among": [
+          "me",
+          "Marta"
+        ],
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": false,
+      "baselineOk": true
+    },
+    {
+      "text": "Tomek got 3 bottles at 45 each",
+      "expect": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 135
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 135,
+        "currency": "PLN",
+        "description": "3 bottles",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "fuel 320, for everyone in the car: me, Olek, Kasia",
+      "expect": {
+        "kind": "expense",
+        "amount": 320,
+        "among": [
+          "me",
+          "Olek",
+          "Kasia"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 320,
+        "currency": "PLN",
+        "description": "fuel",
+        "among": [
+          "me",
+          "Olek",
+          "Kasia"
+        ],
+        "except": [],
+        "confidence": 1
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "zapłaciła Kasia 64 za karpia",
+      "expect": {
+        "kind": "expense",
+        "payer": "Kasia",
+        "amount": 64
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Kasia",
+        "amount": 64,
+        "currency": "PLN",
+        "description": "karpia",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "£18 for mince pies at the station",
+      "expect": {
+        "kind": "expense",
+        "currency": "GBP",
+        "amount": 18
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 18,
+        "currency": "GBP",
+        "description": "mince pies at the station",
+        "among": "all",
+        "except": [],
+        "confidence": 0.9
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "done, everyone tapped",
+      "expect": {
+        "kind": "claims_done"
+      },
+      "penny": {
+        "kind": "claims_done"
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "help",
+      "expect": {
+        "kind": "help"
+      },
+      "penny": {
+        "kind": "help"
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "1 200 zł for the venue, everyone but Olek",
+      "expect": {
+        "kind": "expense",
+        "amount": 1200,
+        "except": [
+          "Olek"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Tomek",
+        "amount": 1200,
+        "currency": "PLN",
+        "description": "1 200 zł for the venue",
+        "among": "all",
+        "except": [
+          "Olek"
+        ],
+        "confidence": 0.95
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    }
+  ]
+}
