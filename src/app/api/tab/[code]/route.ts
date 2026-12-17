@@ -12,6 +12,7 @@ export const maxDuration = 60;
 
 const Body = z.object({
   k: z.string().min(6).max(40),
+  browser: z.string().regex(/^[a-zA-Z0-9_-]{16,64}$/),
   memberId: z.string().uuid().optional(),
   newName: z.string().min(1).max(32).optional(),
   text: z.string().min(1).max(400).optional(),
@@ -32,14 +33,27 @@ export async function POST(request: Request, ctx: RouteContext<"/api/tab/[code]"
   const tab = await store.getTabByCode(code);
   if (!tab || tab.secret !== b.k) return Response.json({ ok: false, error: "not found" }, { status: 404 });
 
+  // This browser's identity on this tab. A member belongs to whoever claimed it first: an iMessage
+  // number, or one browser. Nobody else can speak as them from the page.
+  const hash = personHash(`tabweb:${tab.id}:${b.browser}`);
+  await store.upsertPerson({ hash, channel: "web" });
+
   if (b.newName) {
-    const m = await store.ensureMember(tab.id, b.newName, "web");
+    const m = await store.ensureMember(tab.id, b.newName, "web", hash);
+    if (m.personHash !== hash) return Response.json({ ok: false, error: "That name is taken on this tab." }, { status: 409 });
     return Response.json({ ok: true, memberId: m.id, name: m.name });
   }
 
   const members = await store.listMembers(tab.id);
   const me = members.find((m) => m.id === b.memberId);
   if (!me) return Response.json({ ok: false, error: "pick who you are" }, { status: 400 });
+  if (me.personHash && me.personHash !== hash) {
+    return Response.json({ ok: false, error: `${me.name} is already in this tab from another phone or browser.` }, { status: 403 });
+  }
+  if (!me.personHash) {
+    await store.bindMember(me.id, hash);
+    me.personHash = hash;
+  }
 
   if (b.claim) {
     const receipt = await store.getReceipt(b.claim.receiptId);
@@ -61,8 +75,6 @@ export async function POST(request: Request, ctx: RouteContext<"/api/tab/[code]"
   const chatId = `tabweb:${tab.id}`;
   await store.upsertChat({ id: chatId, channel: "web", isGroup: false, activeTabId: tab.id });
   await store.setChatTab(chatId, tab.id);
-  const hash = personHash(`tabweb:${tab.id}:${me.id}`);
-  await store.upsertPerson({ hash, channel: "web" });
   await store.logTurn({ channel: "web", chatRef: code, direction: "in", text: redact(b.text) });
 
   let actions: OutboundAction[];

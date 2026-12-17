@@ -16,6 +16,17 @@ export function TabActions({ code, k, members, receipt, plan }: { code: string; 
   const [replies, setReplies] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [, startTransition] = useTransition();
+  const [browser, setBrowser] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let id = localStorage.getItem("penny-browser");
+    if (!id) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(18)), (x) => x.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem("penny-browser", id);
+    }
+    setBrowser(id);
+  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem(storageKey);
@@ -25,8 +36,9 @@ export function TabActions({ code, k, members, receipt, plan }: { code: string; 
   async function post(body: Record<string, unknown>) {
     setBusy(true);
     try {
-      const res = await fetch(`/api/tab/${code}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k, ...body }) });
+      const res = await fetch(`/api/tab/${code}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k, browser, ...body }) });
       const data = await res.json();
+      setError(data.ok ? "" : data.error ?? "Something went wrong.");
       startTransition(() => router.refresh());
       return data;
     } finally {
@@ -79,6 +91,7 @@ export function TabActions({ code, k, members, receipt, plan }: { code: string; 
         </span>
       </div>
 
+      {error && <p className="mt-3 text-[14px] text-accent">{error}</p>}
       {me && (
         <>
           <form

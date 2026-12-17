@@ -61,7 +61,8 @@ async function handleMessage(inb: InboundMessage, deps: Deps): Promise<OutboundA
 
   let members = tab ? await store.listMembers(tab.id) : [];
   let me = tab ? members.find((m) => (inb.actAs ? m.id === inb.actAs : m.personHash === person.hash)) ?? null : null;
-  if (inb.actAs && !me) return []; // a web visitor can only speak as a member of this tab
+  // A web visitor speaks only as the member their own browser holds (the route binds it first).
+  if (inb.actAs && (!me || me.personHash !== person.hash)) return [];
   if (tab && !me && person.displayName) {
     me = await store.ensureMember(tab.id, person.displayName, inb.isGroup ? "group" : "sms", person.hash);
     members = await store.listMembers(tab.id);
@@ -102,6 +103,12 @@ async function handleMessage(inb: InboundMessage, deps: Deps): Promise<OutboundA
       out.push({ kind: "text", text: copy.trouble() });
       return out;
     }
+  }
+
+  // From the web page you can log, settle and look, but not change who anyone is.
+  if (inb.actAs && ["set_name", "pay_handle", "new_tab", "add_people"].includes(intent.kind)) {
+    out.push({ kind: "text", text: "That one needs iMessage: text me from your phone and I'll sort it." });
+    return out;
   }
 
   switch (intent.kind) {
@@ -249,7 +256,7 @@ async function onExpense(ctx: Ctx, intent: Extract<Intent, { kind: "expense" }>,
     currency,
     fxRate: rate,
     baseMinor,
-    description: intent.description.trim(),
+    description: cleanDescription(intent.description),
     owed: owedByMember,
     source: ctx.inb.channel === "web" ? "web" : "text",
     sourceRef: ctx.inb.messageId ?? null,
@@ -297,6 +304,16 @@ async function onExpense(ctx: Ctx, intent: Extract<Intent, { kind: "expense" }>,
       });
     }
   }
+}
+
+/** Descriptions are shown to other people, sometimes in their own threads: no links, no long text. */
+export function cleanDescription(d: string): string {
+  return d
+    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "")
+    .replace(/\b\S+\.(?:com|net|org|io|ly|me|app|xyz|pl|co)\b\S*/gi, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
 }
 
 async function tabBalances(ctx: Ctx, tab: Tab) {

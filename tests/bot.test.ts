@@ -204,6 +204,14 @@ describe("shared tab by code (direct chats)", () => {
   });
 });
 
+describe("descriptions", () => {
+  it("strips links before they reach other people's threads", async () => {
+    const { cleanDescription } = await import("@/bot/handle");
+    expect(cleanDescription("pizza https://evil.example/x and www.spam.com")).toBe("pizza and");
+    expect(cleanDescription("gift from shop.pl/promo")).toBe("gift from");
+  });
+});
+
 describe("webhook plumbing", () => {
   const secret = "whsec_" + Buffer.from("supersecretkey123").toString("base64");
   const sign = (id: string, ts: number, body: string) =>
@@ -291,7 +299,7 @@ describe("tab page (web) participation", () => {
     );
     await handle({ ...msg({ who: "Kasia", text: "I'm Kasia" }), channel: "linq" }, d);
     const tabId = (await store.getChat("group-1"))!.activeTabId!;
-    const marta = await store.ensureMember(tabId, "Marta", "web");
+    const marta = await store.ensureMember(tabId, "Marta", "web", "u_web-marta");
     await store.upsertChat({ id: `tabweb:${tabId}`, channel: "web", isGroup: false, activeTabId: tabId });
     await store.setChatTab(`tabweb:${tabId}`, tabId);
 
@@ -300,6 +308,9 @@ describe("tab page (web) participation", () => {
     const note = out.find((a) => a.kind === "notify");
     expect(note && note.kind === "notify" && note.chatId).toBe("group-1");
 
+    // Speaking as Kasia (bound to her iMessage number) from a browser does nothing.
+    const kasia = (await store.listMembers(tabId)).find((m) => m.name === "Kasia")!;
+    expect(await handle({ ...msg({ who: "web-marta", text: "I paid 96 for pierogi", chatId: `tabweb:${tabId}`, isGroup: false }), channel: "web", actAs: kasia.id }, d)).toEqual([]);
     // Acting as someone who is not in the tab does nothing.
     expect(await handle({ ...msg({ who: "x", text: "I paid 96 for pierogi", chatId: `tabweb:${tabId}`, isGroup: false }), channel: "web", actAs: "not-a-member" }, d)).toEqual([]);
   });
