@@ -24,10 +24,10 @@ export const IntentSchema = z.discriminatedUnion("kind", [
     already_paid: z
       .array(z.object({ from: z.string().min(1).max(40), amount: z.number().positive().max(1_000_000) }))
       .max(10)
-      .catch([])
-      .default([]),
+      .optional()
+      .catch(undefined),
     /** The message also asks who owes what or how to settle. */
-    then_plan: z.boolean().catch(false).default(false),
+    then_plan: z.boolean().optional().catch(undefined),
   }),
   z.object({ kind: z.literal("plan") }),
   z.object({ kind: z.literal("paid"), from: z.string().min(1).max(40), to: z.string().min(1).max(40), amount: z.number().positive().nullable().catch(null) }),
