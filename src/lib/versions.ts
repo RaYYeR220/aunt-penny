@@ -9,6 +9,18 @@ export type Version = {
 
 export const VERSIONS: Version[] = [
   {
+    version: "1.3.0",
+    date: "2026-12-17",
+    title: "Her own number, and a new look",
+    shipped: [
+      "Penny has a real iMessage number: text +1 (415) 294-5092 or add it to your group chat",
+      "The site now shows a real group thread replaying the whole evening: an expense gets a tapback, \"who owes what?\" gets the plan, every payment peels a ✅, the last one sets off confetti",
+      "Dollars and an English-speaking cast by default; euros, pounds and złoty still convert at the ECB rate",
+      "The browser group chat looks and behaves like the iMessage thread, with a Chicago holiday dinner receipt to split",
+      "Pay details stay private: only the person who owes sees them, in their own thread",
+    ],
+  },
+  {
     version: "1.2.0",
     date: "2026-12-17",
     title: "Room at the table for friends without iPhones",

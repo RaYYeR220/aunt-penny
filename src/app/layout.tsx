@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 
-const sans = Figtree({ variable: "--font-figtree", subsets: ["latin", "latin-ext"] });
+const display = Manrope({ variable: "--font-manrope", subsets: ["latin", "latin-ext"] });
+const chat = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
@@ -13,11 +14,11 @@ export const metadata: Metadata = {
   openGraph: { title: "Aunt Penny", description: "The aunt in your group chat who remembers who paid for what." },
 };
 
-export const viewport: Viewport = { themeColor: "#f6f5f1" };
+export const viewport: Viewport = { themeColor: "#0a0a0b", colorScheme: "dark" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
+    <html lang="en" className={`${display.variable} ${chat.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

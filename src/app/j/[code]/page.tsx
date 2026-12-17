@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Footer, Nav, smsHref } from "@/components/site";
+import { ChatIcon, Footer, Nav, smsHref } from "@/components/site";
 import { getStore } from "@/store/pg";
 import { joinKey } from "@/bot/handle";
 
@@ -14,19 +14,20 @@ async function JoinBody({ params, searchParams }: PageProps<"/j/[code]">) {
   if (!tab || k !== tab.secret) notFound();
   const sms = smsHref(`JOIN ${tab.code} ${joinKey(tab)}`);
   return (
-    <main className="mx-auto w-full max-w-[640px] px-6 pb-24 pt-10 text-center">
-      <p className="font-mono text-[12px] text-muted">{tab.code}</p>
-      <h1 className="mt-2 text-[52px] leading-[1.02] font-semibold tracking-[-0.045em]">Join “{tab.name}”</h1>
-      <p className="mx-auto mt-4 max-w-[460px] text-[17px] text-muted">
-        Aunt Penny keeps this group's tab: who paid for what, and the fewest transfers that settle everyone.
+    <main className="mx-auto w-full max-w-[680px] flex-1 px-[18px] pb-32 pt-[clamp(64px,16svh,180px)] text-center sm:px-8">
+      <p className="font-mono text-[12px] text-ink-3">{tab.code}</p>
+      <h1 className="mt-3 text-[44px] leading-[1.02] font-medium tracking-[-0.045em] text-balance sm:text-[64px]">Join “{tab.name}”</h1>
+      <p className="mx-auto mt-6 max-w-[480px] text-[17px] leading-relaxed text-ink-2">
+        Aunt Penny keeps this group&apos;s tab: who paid for what, and the fewest transfers that settle everyone.
       </p>
-      <div className="mt-10 flex flex-col items-center gap-3">
+      <div className="mt-12 flex flex-col items-center gap-3">
         {sms && (
-          <a href={sms} className="rounded-full bg-ink px-6 py-3.5 text-[16px] font-medium text-white hover:bg-black">
+          <a href={sms} className="btn btn-primary">
+            <ChatIcon />
             On iPhone: text Penny to join
           </a>
         )}
-        <Link href={`/t/${tab.code}?k=${tab.secret}`} className="rounded-full border border-line px-6 py-3.5 text-[16px] hover:border-ink/30">
+        <Link href={`/t/${tab.code}?k=${tab.secret}`} className={`btn ${sms ? "btn-ghost" : "btn-primary"}`}>
           See the tab in the browser
         </Link>
       </div>
@@ -38,7 +39,7 @@ export default function JoinPage(props: PageProps<"/j/[code]">) {
   return (
     <>
       <Nav />
-      <Suspense fallback={<main className="mx-auto w-full max-w-[640px] px-6 pt-10 text-muted">Opening…</main>}>
+      <Suspense fallback={<main className="mx-auto w-full max-w-[680px] flex-1 px-[18px] pt-16 text-center text-ink-3 sm:px-8">Opening…</main>}>
         <JoinBody {...props} />
       </Suspense>
       <Footer />

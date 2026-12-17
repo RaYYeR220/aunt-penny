@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WebAction } from "@/channels/web";
+import { THUMB_SVG, TICK_SVG, fireConfetti } from "@/components/ThreadHero";
 
 type Bubble =
   | { id: string; from: string; kind: "text"; text: string; mention?: string; reaction?: string; sticker?: string }
@@ -10,18 +11,18 @@ type Bubble =
   | { id: string; from: string; kind: "image"; url: string; reaction?: string; sticker?: string };
 
 const RECEIPTS = [
-  { key: "wigilia", label: "Kraków dinner receipt" },
+  { key: "chicago", label: "Chicago dinner receipt" },
   { key: "brooklyn", label: "Brooklyn pizza receipt" },
 ] as const;
 
 type Model = { model: string; latencyMs: number; tokensPerSec: number | null } | null;
 
-const PEOPLE = ["Kasia", "Tomek", "Marta", "Olek"];
+const PEOPLE = ["Ava", "Noah", "Maya", "Leo"];
 const SUGGESTIONS: Record<string, string[]> = {
-  Kasia: ["I got the tree, 180", "done", "I paid Tomek back", "who owes what?"],
-  Tomek: ["paid 312 for the carp and wine, everyone except Marta", "who owes what?", "my revolut is @tomek"],
-  Marta: ["I paid 96 for pierogi for me and Olek", "I paid Tomek back", "who owes what?"],
-  Olek: ["paid €40 for mulled wine", "I paid Kasia back", "undo"],
+  Ava: ["I got the tree, 180", "done", "I paid Noah back", "who owes what?"],
+  Noah: ["paid 312 for the turkey and wine, everyone except Maya", "who owes what?", "my venmo is @noah"],
+  Maya: ["I paid 96 for pies for me and Leo", "I paid Noah back", "who owes what?"],
+  Leo: ["paid €40 for mulled wine", "I paid Ava back", "undo"],
 };
 const REACTION_GLYPH: Record<string, string> = { like: "👍", love: "❤️", laugh: "😂", emphasize: "‼️", question: "❓" };
 
@@ -35,23 +36,19 @@ function sessionId(): string {
   return id;
 }
 
-function burst() {
-  const colors = ["#c2362b", "#1f4d3a", "#e0b341", "#2f6df6", "#ffffff"];
-  for (let i = 0; i < 90; i++) {
-    const el = document.createElement("span");
-    el.className = "confetti";
-    el.style.left = `${Math.random() * 100}vw`;
-    el.style.background = colors[i % colors.length];
-    el.style.setProperty("--dx", `${(Math.random() - 0.5) * 240}px`);
-    el.style.setProperty("--rot", `${Math.random() * 720 - 360}deg`);
-    el.style.setProperty("--dur", `${1.6 + Math.random() * 1.6}s`);
-    el.style.animationDelay = `${Math.random() * 0.3}s`;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3800);
-  }
+const initial = (name: string) => (name === "Penny" ? "AP" : name.slice(0, 1).toUpperCase());
+
+function Tapback({ reaction, pop = true }: { reaction: string; pop?: boolean }) {
+  if (reaction === "like") return <span className={`im-tb on ${pop ? "tb-pop" : ""}`} dangerouslySetInnerHTML={{ __html: THUMB_SVG }} />;
+  return <span className={`im-tb on ${pop ? "tb-pop" : ""}`}>{REACTION_GLYPH[reaction] ?? "👍"}</span>;
 }
 
-export function GroupChat({ currency = "PLN" as "PLN" | "EUR" | "USD" | "GBP" }) {
+function Sticker({ emoji }: { emoji: string }) {
+  if (emoji === "✅") return <span className="im-sticker on sticker-pop" dangerouslySetInnerHTML={{ __html: TICK_SVG }} />;
+  return <span className="im-sticker on sticker-pop">{emoji}</span>;
+}
+
+export function GroupChat({ currency = "USD" }: { currency?: "USD" | "EUR" | "GBP" }) {
   const [persona, setPersona] = useState(PEOPLE[0]);
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [draft, setDraft] = useState("");
@@ -60,10 +57,24 @@ export function GroupChat({ currency = "PLN" as "PLN" | "EUR" | "USD" | "GBP" })
   const [elapsed, setElapsed] = useState<number | null>(null);
   const [tab, setTab] = useState<{ code: string; secret: string } | null>(null);
   const [session, setSession] = useState<string | null>(null);
-  const bottom = useRef<HTMLDivElement>(null);
+  const winRef = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
+  const fxRef = useRef<HTMLCanvasElement>(null);
+  const stopConfetti = useRef<() => void>(() => {});
 
   useEffect(() => setSession(sessionId()), []);
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [bubbles]);
+  useEffect(() => () => stopConfetti.current(), []);
+  // keep the newest message in view inside the thread, without scrolling the page
+  useEffect(() => {
+    const el = threadRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [bubbles, busy]);
+
+  const burst = () => {
+    if (!fxRef.current || !winRef.current) return;
+    stopConfetti.current();
+    stopConfetti.current = fireConfetti(fxRef.current, winRef.current);
+  };
 
   const apply = (actions: WebAction[]) => {
     setBubbles((prev) => {
@@ -146,103 +157,134 @@ export function GroupChat({ currency = "PLN" as "PLN" | "EUR" | "USD" | "GBP" })
   const suggestions = useMemo(() => SUGGESTIONS[persona] ?? [], [persona]);
 
   return (
-    <div className="flex flex-col rounded-[28px] border border-line bg-card overflow-hidden shadow-[0_1px_0_rgba(0,0,0,0.02)]">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <div>
-          <div className="text-[15px] font-semibold">Christmas Eve 🎄</div>
-          <div className="text-xs text-muted">Kasia, Tomek, Marta, Olek and Aunt Penny</div>
+    <div ref={winRef} className="im-win">
+      <div className="im-head gc-head">
+        <div className="im-head-left">Browser demo</div>
+        <div className="im-group">
+          <div className="im-faces" aria-hidden="true">
+            {PEOPLE.map((p) => (
+              <i key={p}>{initial(p)}</i>
+            ))}
+            <i className="p">AP</i>
+          </div>
+          <div className="im-name">
+            Christmas Eve <span>›</span>
+          </div>
         </div>
-        <button onClick={reset} className="text-xs text-muted hover:text-ink underline-offset-2 hover:underline">
+        <button onClick={reset} className="justify-self-end text-[12px] text-ink-3 transition-colors hover:text-ink">
           Start over
         </button>
       </div>
 
-      <div className="h-[460px] overflow-y-auto px-4 py-4 space-y-2 bg-[#fbfaf8]">
+      <div ref={threadRef} className="gc-scroll h-[460px] overflow-y-auto px-3 pb-4 pt-2 sm:px-5" aria-live="polite">
         {bubbles.length === 0 && (
-          <p className="text-center text-sm text-muted pt-24 px-8">
-            You're in a group chat with Aunt Penny. Pick who you are below, then tell her who paid for what.
-          </p>
+          <div className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center">
+            <div className="im-faces scale-125" aria-hidden="true">
+              {PEOPLE.map((p) => (
+                <i key={p}>{initial(p)}</i>
+              ))}
+              <i className="p">AP</i>
+            </div>
+            <p className="max-w-[300px] text-[14px] leading-relaxed text-ink-3">
+              You&apos;re in a group chat with Aunt Penny. Pick who you are below, then tell her who paid for what.
+            </p>
+          </div>
         )}
         {bubbles.map((b, i) => {
           const mine = b.from === persona;
           const penny = b.from === "Penny";
-          const showName = !mine && (i === 0 || bubbles[i - 1].from !== b.from);
+          const prev = bubbles[i - 1];
+          const next = bubbles[i + 1];
+          const first = !prev || prev.from !== b.from;
+          const tail = (!next || next.from !== b.from) && !(busy && penny && !next);
+          const reaction = "reaction" in b ? b.reaction : undefined;
           return (
-            <div key={b.id} className={`rise flex flex-col ${mine ? "items-end" : "items-start"}`}>
-              {showName && <span className="text-[11px] text-muted px-3 mb-0.5">{penny ? "Aunt Penny" : b.from}</span>}
-              <div className="relative max-w-[82%]">
-                {b.kind === "text" && (
-                  <div
-                    className={`whitespace-pre-wrap rounded-[20px] px-3.5 py-2 text-[15px] leading-snug ${
-                      mine ? "bg-bubble-me text-white" : penny ? "bg-bubble-penny text-ink" : "bg-[#e4e2db] text-ink"
-                    }`}
-                  >
-                    {b.mention && b.text.startsWith(b.mention) ? (
-                      <>
-                        <span className="font-semibold text-bubble-me">{b.mention}</span>
-                        {b.text.slice(b.mention.length)}
-                      </>
-                    ) : (
-                      b.text
-                    )}
-                  </div>
-                )}
-                {b.kind === "image" && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.url} alt="Receipt photo" className="w-[190px] rounded-[18px] border border-line" />
-                )}
-                {b.kind === "link" && (
-                  <a href={b.url} target="_blank" rel="noreferrer" className="block rounded-[20px] bg-bubble-penny px-3.5 py-2.5 text-[14px] underline underline-offset-2 break-all">
-                    {b.url.replace(/^https?:\/\//, "")}
-                  </a>
-                )}
-                {b.kind === "poll" && (
-                  <div className="w-[290px] rounded-[20px] bg-bubble-penny p-2.5 space-y-1.5">
-                    {b.options.map((o) => {
-                      const on = o.voters.includes(persona);
-                      return (
-                        <button
-                          key={o.id}
-                          onClick={() => vote(b.id, o.id)}
-                          className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[14px] transition ${
-                            on ? "bg-bubble-me text-white" : "bg-white hover:bg-[#f4f3ef]"
-                          }`}
-                        >
-                          <span>{o.text}</span>
-                          <span className="text-[11px] opacity-75">{o.voters.join(", ")}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-                {"reaction" in b && b.reaction && (
-                  <span className={`absolute -top-3 ${mine ? "-left-3" : "-right-3"} grid h-7 w-7 place-items-center rounded-full bg-white text-[13px] shadow ring-1 ring-line peel`}>
-                    {REACTION_GLYPH[b.reaction] ?? "👍"}
-                  </span>
-                )}
-                {b.sticker && <span className="absolute -right-4 -bottom-3 text-[28px] peel drop-shadow">{b.sticker}</span>}
+            <div
+              key={b.id}
+              className={`gc-row rise${mine ? " me" : ""}${tail ? " tail" : ""}${first ? " first" : ""}${reaction ? " has-tb" : ""}${b.sticker ? " paid" : ""}`}
+            >
+              {!mine && <div className={`im-av${penny ? " p" : ""}`}>{initial(b.from)}</div>}
+              <div className="im-col">
+                {first && !mine && <div className="im-who">{penny ? "Aunt Penny" : b.from}</div>}
+                <div className="relative mt-[2px]">
+                  {b.kind === "text" && (
+                    <div className="im-bub whitespace-pre-wrap">
+                      {b.mention && b.text.startsWith(b.mention) ? (
+                        <>
+                          <span className="font-semibold text-[#7ea4ff]">{b.mention}</span>
+                          {b.text.slice(b.mention.length)}
+                        </>
+                      ) : (
+                        b.text
+                      )}
+                      {reaction && <Tapback reaction={reaction} />}
+                      {b.sticker && <Sticker emoji={b.sticker} />}
+                    </div>
+                  )}
+                  {b.kind === "image" && (
+                    <div className="relative">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={b.url} alt="Receipt photo" className="w-[190px] rounded-[18px] border border-line" />
+                      {reaction && <Tapback reaction={reaction} />}
+                      {b.sticker && <Sticker emoji={b.sticker} />}
+                    </div>
+                  )}
+                  {b.kind === "link" && (
+                    <a href={b.url} target="_blank" rel="noreferrer" className="im-bub block break-all text-[14px] underline underline-offset-2">
+                      {b.url.replace(/^https?:\/\//, "")}
+                      {reaction && <Tapback reaction={reaction} />}
+                      {b.sticker && <Sticker emoji={b.sticker} />}
+                    </a>
+                  )}
+                  {b.kind === "poll" && (
+                    <div className="relative w-[290px] max-w-full space-y-1.5 rounded-[19px] bg-bubble p-2 font-chat">
+                      {b.options.map((o) => {
+                        const on = o.voters.includes(persona);
+                        return (
+                          <button
+                            key={o.id}
+                            onClick={() => vote(b.id, o.id)}
+                            className={`flex w-full items-center justify-between gap-2 rounded-[13px] px-3 py-2 text-left text-[14px] transition-colors ${
+                              on ? "bg-accent text-white" : "bg-white/[0.06] text-[#f2f2f4] hover:bg-white/[0.1]"
+                            }`}
+                          >
+                            <span>{o.text}</span>
+                            <span className="text-[11px] opacity-75">{o.voters.join(", ")}</span>
+                          </button>
+                        );
+                      })}
+                      {b.sticker && <Sticker emoji={b.sticker} />}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           );
         })}
         {busy && (
-          <div className="flex items-center gap-1 px-3 py-2 w-fit rounded-[20px] bg-bubble-penny">
-            {[0, 1, 2].map((d) => (
-              <span key={d} className="h-2 w-2 rounded-full bg-muted/60 animate-bounce" style={{ animationDelay: `${d * 0.15}s` }} />
-            ))}
+          <div className={`gc-row rise tail${bubbles.at(-1)?.from === "Penny" ? "" : " first"}`}>
+            <div className="im-av p">AP</div>
+            <div className="im-col">
+              <div className="im-bub im-typing mt-[2px]" aria-label="Aunt Penny is typing">
+                <i />
+                <i />
+                <i />
+              </div>
+            </div>
           </div>
         )}
-        <div ref={bottom} />
       </div>
 
-      <div className="border-t border-line p-3 space-y-2.5">
+      <div className="space-y-3 border-t border-line-2 bg-[rgb(20_20_23/0.7)] p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-muted mr-1">You are</span>
+          <span className="mr-1 text-[12px] text-ink-3">You are</span>
           {PEOPLE.map((p) => (
             <button
               key={p}
               onClick={() => setPersona(p)}
-              className={`rounded-full px-3 py-1 text-[13px] transition ${p === persona ? "bg-ink text-white" : "bg-[#efede7] hover:bg-[#e5e2da]"}`}
+              className={`rounded-full px-3 py-1 text-[13px] font-medium transition-colors ${
+                p === persona ? "bg-ink text-ground" : "bg-white/[0.06] text-ink-2 hover:bg-white/[0.1] hover:text-ink"
+              }`}
             >
               {p}
             </button>
@@ -250,12 +292,22 @@ export function GroupChat({ currency = "PLN" as "PLN" | "EUR" | "USD" | "GBP" })
         </div>
         <div className="flex flex-wrap gap-1.5">
           {RECEIPTS.map((r) => (
-            <button key={r.key} disabled={busy} onClick={() => sendReceipt(r.key)} className="rounded-full border border-dashed border-ink/25 px-3 py-1 text-[13px] text-muted hover:text-ink disabled:opacity-50">
+            <button
+              key={r.key}
+              disabled={busy}
+              onClick={() => sendReceipt(r.key)}
+              className="rounded-full border border-dashed border-ink/20 px-3 py-1 text-[13px] text-ink-2 transition-colors hover:border-ink/40 hover:text-ink disabled:opacity-40"
+            >
               📎 {r.label}
             </button>
           ))}
           {suggestions.map((s) => (
-            <button key={s} disabled={busy} onClick={() => send(s)} className="rounded-full border border-line px-3 py-1 text-[13px] text-muted hover:text-ink hover:border-ink/30 disabled:opacity-50">
+            <button
+              key={s}
+              disabled={busy}
+              onClick={() => send(s)}
+              className="rounded-full border border-line px-3 py-1 text-left font-chat text-[13px] text-ink-2 transition-colors hover:border-ink/25 hover:text-ink disabled:opacity-40"
+            >
               {s}
             </button>
           ))}
@@ -265,19 +317,25 @@ export function GroupChat({ currency = "PLN" as "PLN" | "EUR" | "USD" | "GBP" })
             e.preventDefault();
             send(draft);
           }}
-          className="flex gap-2"
+          className="flex items-center gap-2"
         >
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={`Message as ${persona}…`}
-            className="flex-1 rounded-full border border-line bg-white px-4 py-2 text-[15px] outline-none focus:border-ink/40"
+            className="h-10 min-w-0 flex-1 rounded-full border border-line bg-white/[0.03] px-4 font-chat text-[15px] text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/70"
           />
-          <button disabled={busy || !draft.trim()} className="rounded-full bg-bubble-me px-4 text-white text-[15px] disabled:opacity-40">
-            Send
+          <button
+            disabled={busy || !draft.trim()}
+            aria-label="Send"
+            className="grid h-10 w-10 flex-none place-items-center rounded-full bg-accent text-white transition-colors hover:bg-accent-hi disabled:opacity-35"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
         </form>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-ink-3">
           <span>
             {model ? (
               <>
@@ -289,12 +347,13 @@ export function GroupChat({ currency = "PLN" as "PLN" | "EUR" | "USD" | "GBP" })
             )}
           </span>
           {tab && (
-            <a className="underline underline-offset-2 hover:text-ink" href={`/t/${tab.code}?k=${tab.secret}`} target="_blank" rel="noreferrer">
-              open this tab's page ↗
+            <a className="underline underline-offset-2 transition-colors hover:text-ink" href={`/t/${tab.code}?k=${tab.secret}`} target="_blank" rel="noreferrer">
+              open this tab&apos;s page ↗
             </a>
           )}
         </div>
       </div>
+      <canvas ref={fxRef} className="im-fx" aria-hidden="true" />
     </div>
   );
 }

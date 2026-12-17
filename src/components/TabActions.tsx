@@ -74,24 +74,24 @@ export function TabActions({ code, k, members, receipt, plan }: { code: string; 
   const myLines = plan.filter((l) => l.fromId === me);
 
   return (
-    <section className="mt-10 rounded-3xl border border-line bg-card p-6">
-      <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">No iPhone? Join in here</h2>
+    <section className="mt-5 rounded-[26px] border border-line bg-win p-6 sm:p-7">
+      <h2 className="text-[12px] font-medium uppercase tracking-[0.1em] text-ink-3">No iPhone? Join in here</h2>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="text-[14px] text-muted">I'm</span>
+        <span className="mr-1 text-[14px] text-ink-3">I'm</span>
         {members.map((m) => (
-          <button key={m.id} onClick={() => choose(m.id)} className={`rounded-full px-3 py-1 text-[14px] ${m.id === me ? "bg-ink text-white" : "bg-[#efede7] hover:bg-[#e5e2da]"}`}>
+          <button key={m.id} onClick={() => choose(m.id)} className={`rounded-full px-3 py-1 text-[14px] font-medium transition-colors ${m.id === me ? "bg-ink text-ground" : "bg-white/[0.06] text-ink-2 hover:bg-white/[0.1] hover:text-ink"}`}>
             {m.name}
           </button>
         ))}
         <span className="flex items-center gap-1.5">
-          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="someone new" className="w-[130px] rounded-full border border-line px-3 py-1 text-[14px] outline-none focus:border-ink/40" />
-          <button disabled={busy || !newName.trim()} onClick={join} className="rounded-full border border-line px-3 py-1 text-[14px] disabled:opacity-40">
+          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="someone new" className="w-[130px] rounded-full border border-line bg-white/[0.03] px-3 py-1 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/70" />
+          <button disabled={busy || !newName.trim()} onClick={join} className="rounded-full border border-line px-3 py-1 text-[14px] transition-colors hover:border-ink/25 disabled:opacity-40">
             Add me
           </button>
         </span>
       </div>
 
-      {error && <p className="mt-3 text-[14px] text-accent">{error}</p>}
+      {error && <p className="mt-3 text-[14px] text-neg">{error}</p>}
       {me && (
         <>
           <form
@@ -104,17 +104,17 @@ export function TabActions({ code, k, members, receipt, plan }: { code: string; 
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder={`${myName}, tell Penny what you paid: “I paid 96 for pierogi”`}
-              className="flex-1 rounded-full border border-line bg-white px-4 py-2.5 text-[15px] outline-none focus:border-ink/40"
+              placeholder={`${myName}, tell Penny what you paid: “I paid 96 for pies”`}
+              className="min-w-0 flex-1 rounded-full border border-line bg-white/[0.03] px-4 py-2.5 font-chat text-[15px] text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-accent/70"
             />
-            <button disabled={busy || !text.trim()} className="rounded-full bg-ink px-5 text-[15px] text-white disabled:opacity-40">
+            <button disabled={busy || !text.trim()} className="rounded-full bg-accent px-5 text-[15px] font-semibold text-white transition-colors hover:bg-accent-hi disabled:opacity-40">
               {busy ? "…" : "Tell Penny"}
             </button>
           </form>
           {replies.length > 0 && (
             <div className="mt-3 space-y-1.5">
               {replies.map((r, i) => (
-                <p key={i} className="w-fit max-w-full whitespace-pre-wrap rounded-[18px] bg-bubble-penny px-3.5 py-2 text-[14px]">
+                <p key={i} className="w-fit max-w-full whitespace-pre-wrap rounded-[19px] bg-bubble px-3.5 py-2 font-chat text-[14px] text-[#f2f2f4]">
                   {r}
                 </p>
               ))}
@@ -124,7 +124,7 @@ export function TabActions({ code, k, members, receipt, plan }: { code: string; 
           {myLines.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-2">
               {myLines.map((l) => (
-                <button key={l.to} disabled={busy} onClick={() => say(`I paid ${l.to} back`)} className="rounded-full border border-pine/30 px-4 py-2 text-[14px] text-pine hover:bg-pine hover:text-white disabled:opacity-40">
+                <button key={l.to} disabled={busy} onClick={() => say(`I paid ${l.to} back`)} className="rounded-full border border-pos/35 px-4 py-2 text-[14px] text-pos transition-colors hover:bg-pos hover:text-ground disabled:opacity-40">
                   I've sent {l.to} {l.amount} ✓
                 </button>
               ))}
@@ -132,19 +132,19 @@ export function TabActions({ code, k, members, receipt, plan }: { code: string; 
           )}
 
           {receipt && (
-            <div className="mt-6 border-t border-line pt-5">
+            <div className="mt-6 border-t border-line-2 pt-5">
               <p className="text-[14px] font-medium">Receipt{receipt.merchant ? ` from ${receipt.merchant}` : ""}: tick what you had</p>
               <ul className="mt-3 space-y-1.5">
                 {receipt.items.map((it, i) => {
                   const on = !!myName && it.claimants.includes(myName);
                   return (
                     <li key={i}>
-                      <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-[14px] hover:bg-[#faf9f6]">
+                      <label className="flex cursor-pointer items-center justify-between gap-3 rounded-[14px] border border-line px-3 py-2 text-[14px] transition-colors hover:bg-white/[0.03]">
                         <span className="flex items-center gap-2.5">
-                          <input type="checkbox" checked={on} disabled={busy} onChange={(e) => post({ memberId: me, claim: { receiptId: receipt.id, item: i, on: e.target.checked } })} />
+                          <input type="checkbox" className="accent-accent" checked={on} disabled={busy} onChange={(e) => post({ memberId: me, claim: { receiptId: receipt.id, item: i, on: e.target.checked } })} />
                           {it.name}
                         </span>
-                        <span className="text-muted">
+                        <span className="text-ink-3">
                           {it.amount}
                           {it.claimants.length ? ` · ${it.claimants.join(", ")}` : ""}
                         </span>
@@ -153,7 +153,7 @@ export function TabActions({ code, k, members, receipt, plan }: { code: string; 
                   );
                 })}
               </ul>
-              <button disabled={busy} onClick={() => say("done")} className="mt-3 rounded-full border border-line px-4 py-2 text-[14px] hover:border-ink/30 disabled:opacity-40">
+              <button disabled={busy} onClick={() => say("done")} className="mt-3 rounded-full border border-line px-4 py-2 text-[14px] transition-colors hover:border-ink/25 disabled:opacity-40">
                 Everyone's ticked: settle the receipt
               </button>
             </div>
