@@ -422,13 +422,20 @@ async function onSetName(ctx: Ctx, rawName: string) {
   await store.setPersonName(ctx.inb.sender.hash, name.slice(0, 32));
   if (ctx.tab) {
     const existing = ctx.members.find((m) => nameKey(m.name) === nameKey(name));
+    // A phone number outranks a browser: someone texting from iMessage can take back a name
+    // that was only claimed from the tab page.
+    let reclaim = false;
+    if (existing?.personHash && existing.personHash !== ctx.inb.sender.hash && ctx.inb.channel === "linq") {
+      reclaim = (await store.getPerson(existing.personHash))?.channel === "web";
+    }
     if (ctx.me && isPlaceholder(ctx.me)) {
-      if (existing && !existing.personHash) {
+      if (existing && (!existing.personHash || reclaim)) {
         await store.mergeMembers(ctx.tab.id, existing.id, ctx.me.id);
         await store.bindMember(existing.id, ctx.inb.sender.hash);
       } else await store.renameMember(ctx.me.id, name);
     } else if (!ctx.me) {
-      await store.ensureMember(ctx.tab.id, name, ctx.inb.isGroup ? "group" : "sms", ctx.inb.sender.hash);
+      if (existing && reclaim) await store.bindMember(existing.id, ctx.inb.sender.hash);
+      else await store.ensureMember(ctx.tab.id, name, ctx.inb.isGroup ? "group" : "sms", ctx.inb.sender.hash);
     }
   }
   const pretty = name.split(/\s+/).map((w) => w[0].toLocaleUpperCase() + w.slice(1)).join(" ");

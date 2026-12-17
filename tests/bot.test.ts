@@ -315,3 +315,17 @@ describe("tab page (web) participation", () => {
     expect(await handle({ ...msg({ who: "x", text: "I paid 96 for pierogi", chatId: `tabweb:${tabId}`, isGroup: false }), channel: "web", actAs: "not-a-member" }, d)).toEqual([]);
   });
 });
+
+describe("phone outranks browser", () => {
+  it("lets someone texting from iMessage reclaim a name a browser took first", async () => {
+    const d = deps(scripted({ "I'm Marta": { kind: "set_name", name: "Marta" }, "I'm Kasia": { kind: "set_name", name: "Kasia" } }));
+    await handle(msg({ who: "Kasia", text: "I'm Kasia" }), d);
+    const tabId = (await store.getChat("group-1"))!.activeTabId!;
+    await store.upsertPerson({ hash: "u_browser", channel: "web" });
+    const squatted = await store.ensureMember(tabId, "Marta", "web", "u_browser");
+    await handle(msg({ who: "Marta", text: "I'm Marta" }), d);
+    const marta = (await store.listMembers(tabId)).find((m) => m.name === "Marta")!;
+    expect(marta.id).toBe(squatted.id);
+    expect(marta.personHash).toBe("u_Marta");
+  });
+});
