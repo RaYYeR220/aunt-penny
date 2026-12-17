@@ -1,0 +1,265 @@
+{
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "cases": 12,
+  "penny": {
+    "correct": 12,
+    "rate": 100
+  },
+  "baseline": {
+    "correct": 2,
+    "rate": 16.7
+  },
+  "seconds": 9.4,
+  "ranAt": "2026-12-17T20:48:07.726Z",
+  "rows": [
+    {
+      "text": "got the cabin for 3 nights, $840",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 840,
+        "currency": "USD"
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Ava",
+        "amount": 840,
+        "currency": "USD",
+        "description": "cabin",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "Noah covered gas, 62.40",
+      "expect": {
+        "kind": "expense",
+        "payer": "Noah",
+        "amount": 62.4
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Noah",
+        "amount": 62.4,
+        "currency": "USD",
+        "description": "gas",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "I paid 90 for dinner for me and Leo, Leo already sent me 30",
+      "expect": {
+        "kind": "expense",
+        "payer": "me",
+        "amount": 90,
+        "among": [
+          "me",
+          "Leo"
+        ],
+        "already_paid": [
+          {
+            "from": "Leo",
+            "amount": 30
+          }
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Ava",
+        "amount": 90,
+        "currency": "USD",
+        "description": "dinner",
+        "among": [
+          "me",
+          "Leo"
+        ],
+        "except": [],
+        "confidence": 1,
+        "already_paid": [
+          {
+            "from": "Leo",
+            "amount": 30
+          }
+        ],
+        "then_plan": false
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "groceries were 156, everyone but Maya. who owes what now?",
+      "expect": {
+        "kind": "expense",
+        "amount": 156,
+        "except": [
+          "Maya"
+        ],
+        "then_plan": true
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Ava",
+        "amount": 156,
+        "currency": "USD",
+        "description": "groceries",
+        "among": "all",
+        "except": [
+          "Maya"
+        ],
+        "confidence": 0.9,
+        "already_paid": [],
+        "then_plan": true
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "Maya bought 4 tickets at 25 each",
+      "expect": {
+        "kind": "expense",
+        "payer": "Maya",
+        "amount": 100
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Maya",
+        "amount": 100,
+        "currency": "USD",
+        "description": "4 tickets",
+        "among": "all",
+        "except": [],
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "how much do I owe?",
+      "expect": {
+        "kind": "plan"
+      },
+      "penny": {
+        "kind": "plan"
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "just venmo'd Noah",
+      "expect": {
+        "kind": "paid",
+        "from": "me",
+        "to": "Noah"
+      },
+      "penny": {
+        "kind": "paid",
+        "from": "Ava",
+        "to": "Noah",
+        "amount": null
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "Leo paid me back 45",
+      "expect": {
+        "kind": "paid",
+        "from": "Leo",
+        "to": "me",
+        "amount": 45
+      },
+      "penny": {
+        "kind": "paid",
+        "from": "Leo",
+        "to": "me",
+        "amount": 45
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "my cashapp is $avaw",
+      "expect": {
+        "kind": "pay_handle"
+      },
+      "penny": {
+        "kind": "pay_handle",
+        "handles": [
+          {
+            "kind": "cashapp",
+            "value": "avaw"
+          }
+        ]
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "the outlet had 40% off, nice",
+      "expect": {
+        "kind": "chat"
+      },
+      "penny": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    },
+    {
+      "text": "who's driving tomorrow?",
+      "expect": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "penny": {
+        "kind": "chat",
+        "addressed": false
+      },
+      "pennyOk": true,
+      "baselineOk": true
+    },
+    {
+      "text": "£30 for the pub quiz entry, split with Noah",
+      "expect": {
+        "kind": "expense",
+        "amount": 30,
+        "currency": "GBP",
+        "among": [
+          "me",
+          "Noah"
+        ]
+      },
+      "penny": {
+        "kind": "expense",
+        "payer": "Ava",
+        "amount": 30,
+        "currency": "GBP",
+        "description": "pub quiz entry",
+        "among": [
+          "Ava",
+          "Noah"
+        ],
+        "except": [],
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
+      },
+      "pennyOk": true,
+      "baselineOk": false
+    }
+  ]
+}

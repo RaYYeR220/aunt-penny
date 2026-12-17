@@ -20,6 +20,14 @@ export const IntentSchema = z.discriminatedUnion("kind", [
     among: z.union([z.literal("all"), names]).default("all"),
     except: names.default([]),
     confidence: z.number().min(0).max(1).default(0.9),
+    /** People who already paid the payer back part of this, in the same message ("Leslie gave me 20"). */
+    already_paid: z
+      .array(z.object({ from: z.string().min(1).max(40), amount: z.number().positive().max(1_000_000) }))
+      .max(10)
+      .catch([])
+      .default([]),
+    /** The message also asks who owes what or how to settle. */
+    then_plan: z.boolean().catch(false).default(false),
   }),
   z.object({ kind: z.literal("plan") }),
   z.object({ kind: z.literal("paid"), from: z.string().min(1).max(40), to: z.string().min(1).max(40), amount: z.number().positive().nullable().catch(null) }),
@@ -61,7 +69,8 @@ export function quickIntent(text: string): Intent | { kind: "join"; code: string
 const SYSTEM = `You read one chat message sent to Aunt Penny, a bot that keeps a shared expense tab for a group, and return ONLY a JSON object describing it.
 
 Intents:
-- {"kind":"expense","payer":NAME|"me","amount":NUMBER,"currency":"PLN"|"EUR"|"USD"|"GBP"|null,"description":SHORT,"among":"all"|[NAMES],"except":[NAMES],"confidence":0..1}
+- {"kind":"expense","payer":NAME|"me","amount":NUMBER,"currency":"PLN"|"EUR"|"USD"|"GBP"|null,"description":SHORT,"among":"all"|[NAMES],"except":[NAMES],"confidence":0..1,"already_paid":[{"from":NAME,"amount":NUMBER}],"then_plan":BOOL}
+  already_paid: anyone the message says has already paid the payer back part of this ("Leslie gave me 20" -> [{"from":"Leslie","amount":20}]; "Chris gave me 0" adds nothing). then_plan: true if the same message also asks who owes what or how to settle.
   Someone paid for something the group shares. payer = whoever the message says paid, bought, got, grabbed or covered it; "me" only when the sender says I/me or names nobody. "me"/"I" = the sender. "for me and Kasia" -> among ["me","Kasia"]. "split with Kasia" or "shared with Kasia" -> among ["me","Kasia"] (the sender is always in a split they describe). "everyone except Marta" -> among "all", except ["Marta"]. Quantities multiply: "3 bottles at 45 each" -> amount 135. Money nobody paid (a saving, a discount, a price seen in a shop, a budget) is NOT an expense: use chat. Currency null if not stated (zł/pln->PLN, €/eur->EUR, $->USD, £->GBP). confidence < 0.6 if it might be a private purchase or a joke.
 - {"kind":"plan"}  who owes what / settle up / balances.
 - {"kind":"paid","from":NAME|"me","to":NAME|"me","amount":NUMBER|null}  someone sent money to settle ("I paid Kasia back", "Tomek sent me 50").
@@ -75,7 +84,7 @@ Intents:
 - {"kind":"help"}
 - {"kind":"chat","addressed":BOOL}  anything else. addressed=true only if the message speaks to Penny/the bot.
 
-Use member names exactly as listed when they match (case-insensitive, nicknames allowed). Never invent amounts. Numbers like "312,50" mean 312.50.`;
+Use member names exactly as listed when they match (case-insensitive, nicknames allowed). Never invent amounts: "amount" is exactly the number written in the message, in the currency written, never converted. Numbers like "312,50" mean 312.50.`;
 
 export async function parseIntent(llm: Llm, text: string, ctx: NluContext): Promise<Intent> {
   const context = [

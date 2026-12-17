@@ -26,6 +26,7 @@ export const copy = {
     const fx = o.converted ? `, ${o.converted} on the tab` : "";
     return `Noted: ${o.payer} paid ${o.amount}${o.what ? ` for ${o.what}` : ""}, ${split}${except}${fx}.`;
   },
+  alreadyPaid: (who: string, amount: string) => `${who} already paid back ${amount}.`,
   position: (name: string, minor: number, c: Currency) =>
     minor > 0 ? `${name} is owed ${formatMoney(minor, c)} overall.` : minor < 0 ? `${name} owes ${formatMoney(-minor, c)} overall.` : `${name} is square.`,
   planHeader: (o: { people: number; expenses: number; total: string; transfers: number; naive: number }) => {

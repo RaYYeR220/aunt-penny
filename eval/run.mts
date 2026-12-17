@@ -35,13 +35,19 @@ function grade(got: Intent | Record<string, unknown>, exp: Expect): boolean {
       if (!(typeof g.confidence === "number" && g.confidence < (v as number))) return false;
       continue;
     }
-    if (Array.isArray(v)) {
+    if (Array.isArray(v) && v.length && typeof v[0] === "object") {
+      const want = (v as { from: string; amount: number }[]).map((x) => `${norm(x.from)}:${x.amount}`).sort().join();
+      const have = ((g[k] as { from: string; amount: number }[]) ?? []).map((x) => `${norm(x.from)}:${x.amount}`).sort().join();
+      if (want !== have) return false;
+    } else if (Array.isArray(v)) {
       if (!sameSet(g[k], v)) return false;
     } else if (typeof v === "number") {
       if (typeof g[k] !== "number" || Math.abs((g[k] as number) - v) > 0.001) return false;
     } else if (v === null) {
       // "not stated" may come back empty or as the tab's own currency: both book the same amount.
       if (g[k] !== null && g[k] !== undefined && !(k === "currency" && g[k] === data.currency)) return false;
+    } else if (typeof v === "boolean") {
+      if (g[k] !== v) return false;
     } else if (norm(g[k]) !== norm(v)) return false;
   }
   return true;

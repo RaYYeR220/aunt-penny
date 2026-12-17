@@ -9,8 +9,8 @@
     "correct": 13,
     "rate": 32.5
   },
-  "seconds": 21.7,
-  "ranAt": "2026-12-17T12:34:40.562Z",
+  "seconds": 44.9,
+  "ranAt": "2026-12-17T20:47:40.989Z",
   "rows": [
     {
       "text": "paid 312 for the carp and wine, everyone except Marta",
@@ -33,7 +33,9 @@
         "except": [
           "Marta"
         ],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -54,7 +56,9 @@
         "description": "tree",
         "among": "all",
         "except": [],
-        "confidence": 0.9
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -75,7 +79,9 @@
         "description": "mulled wine",
         "among": "all",
         "except": [],
-        "confidence": 1
+        "confidence": 0.9,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": true
@@ -96,7 +102,9 @@
         "description": "parking",
         "among": "all",
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -123,7 +131,9 @@
           "Kasia"
         ],
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -150,7 +160,9 @@
           "Olek"
         ],
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -170,7 +182,9 @@
         "description": "groceries",
         "among": "all",
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": true
@@ -191,7 +205,9 @@
         "description": "chalet deposit",
         "among": "all",
         "except": [],
-        "confidence": 0.9
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": true
@@ -215,11 +231,13 @@
         "currency": "USD",
         "description": "for the uber",
         "among": [
-          "me",
+          "Tomek",
           "Kasia"
         ],
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -239,7 +257,9 @@
         "description": "secret santa wrapping paper",
         "among": "all",
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -346,8 +366,8 @@
       },
       "penny": {
         "kind": "paid",
-        "from": "me",
-        "to": "Tomek",
+        "from": "Tomek",
+        "to": "me",
         "amount": null
       },
       "pennyOk": true,
@@ -561,7 +581,9 @@
           "Marta"
         ],
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": false,
       "baselineOk": true
@@ -581,7 +603,9 @@
         "description": "3 bottles",
         "among": "all",
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -609,7 +633,9 @@
           "Kasia"
         ],
         "except": [],
-        "confidence": 1
+        "confidence": 1,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -629,7 +655,9 @@
         "description": "karpia",
         "among": "all",
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -649,7 +677,9 @@
         "description": "mince pies at the station",
         "among": "all",
         "except": [],
-        "confidence": 0.9
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": true
@@ -690,12 +720,14 @@
         "payer": "Tomek",
         "amount": 1200,
         "currency": "PLN",
-        "description": "1 200 zł for the venue",
+        "description": "venue",
         "among": "all",
         "except": [
           "Olek"
         ],
-        "confidence": 0.95
+        "confidence": 1,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false

@@ -1,0 +1,20 @@
+{
+  "members": ["Ava", "Noah", "Maya", "Leo"],
+  "sender": "Ava",
+  "currency": "USD",
+  "note": "Written on 2026-12-17 after the last prompt change and run once, untuned.",
+  "cases": [
+    { "text": "got the cabin for 3 nights, $840", "expect": { "kind": "expense", "payer": "me", "amount": 840, "currency": "USD" } },
+    { "text": "Noah covered gas, 62.40", "expect": { "kind": "expense", "payer": "Noah", "amount": 62.4 } },
+    { "text": "I paid 90 for dinner for me and Leo, Leo already sent me 30", "expect": { "kind": "expense", "payer": "me", "amount": 90, "among": ["me", "Leo"], "already_paid": [{ "from": "Leo", "amount": 30 }] } },
+    { "text": "groceries were 156, everyone but Maya. who owes what now?", "expect": { "kind": "expense", "amount": 156, "except": ["Maya"], "then_plan": true } },
+    { "text": "Maya bought 4 tickets at 25 each", "expect": { "kind": "expense", "payer": "Maya", "amount": 100 } },
+    { "text": "how much do I owe?", "expect": { "kind": "plan" } },
+    { "text": "just venmo'd Noah", "expect": { "kind": "paid", "from": "me", "to": "Noah" } },
+    { "text": "Leo paid me back 45", "expect": { "kind": "paid", "from": "Leo", "to": "me", "amount": 45 } },
+    { "text": "my cashapp is $avaw", "expect": { "kind": "pay_handle" } },
+    { "text": "the outlet had 40% off, nice", "expect": { "kind": "chat" } },
+    { "text": "who's driving tomorrow?", "expect": { "kind": "chat", "addressed": false } },
+    { "text": "£30 for the pub quiz entry, split with Noah", "expect": { "kind": "expense", "amount": 30, "currency": "GBP", "among": ["me", "Noah"] } }
+  ]
+}

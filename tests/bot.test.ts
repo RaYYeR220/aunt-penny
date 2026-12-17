@@ -383,3 +383,31 @@ describe("pay details in direct threads", () => {
     expect(ben).not.toMatch(/Cleo → Anna: 100 zł\nrevolut/);
   });
 });
+
+describe("real-world message from a tester", () => {
+  it("books a partial payback in the same message and answers the settle question", async () => {
+    const d = deps(
+      scripted({
+        "I bought lunch for chris and leslie and paid 64.2, leslie gave me 20, chris gave me 0. how should we calculate now?": {
+          kind: "expense", payer: "me", amount: 64.2, currency: "USD", description: "lunch", among: ["me", "Chris", "Leslie"], except: [], confidence: 0.95,
+          already_paid: [{ from: "Leslie", amount: 20 }], then_plan: true,
+        },
+        "I'm Sam": { kind: "set_name", name: "Sam" },
+      }),
+    );
+    await handle(msg({ who: "Sam", text: "I'm Sam" }), d);
+    const out = await handle(msg({ who: "Sam", text: "I bought lunch for chris and leslie and paid 64.2, leslie gave me 20, chris gave me 0. how should we calculate now?" }), d);
+    const all = texts(out).join("\n");
+    expect(all).toMatch(/Leslie already paid back \$20\./);
+    // 6420 split 3 = 2140 each; Leslie paid 2000 of her 2140, Chris owes all 2140.
+    expect(all).toMatch(/Chris → Sam: \$21\.40/);
+    expect(all).toMatch(/Leslie → Sam: \$1\.40/);
+    expect(all).toMatch(/2 transfers settle everyone/);
+  });
+
+  it("never leaves a browser-demo visitor in silence", async () => {
+    const d = deps(scripted({ test: { kind: "chat", addressed: false } }));
+    const out = await handle({ ...msg({ who: "Ava", text: "test", chatId: "web:abc123" }), channel: "web" }, d);
+    expect(texts(out).join("\n")).toMatch(/only do money/);
+  });
+});

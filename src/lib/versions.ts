@@ -9,6 +9,24 @@ export type Version = {
 
 export const VERSIONS: Version[] = [
   {
+    version: "1.4.0",
+    date: "2026-12-17",
+    title: "One message can say it all",
+    shipped: [
+      "\"I paid 64.20 for lunch for Chris and Leslie, Leslie gave me 20\": the lunch is split and Leslie's 20 is booked as paid back in one go",
+      "End the same message with \"how should we settle?\" and the plan comes straight after",
+      "In the browser demo Penny always answers, even when the message isn't about money",
+      "Amounts are taken exactly as written, never silently converted",
+    ],
+    feedback: [
+      {
+        from: "A visitor in the browser demo, Dec 17",
+        note: "I bought lunch for chris and leslie and paid 64.2, leslie gave me 20, chris gave me 0. We should split. how should we calculate now?",
+        change: "Penny logged the lunch but ignored Leslie's 20 and the question. Now she books the 20 as a payback and answers with the plan; \"test\" no longer gets silence.",
+      },
+    ],
+  },
+  {
     version: "1.3.0",
     date: "2026-12-17",
     title: "Her own number, and a new look",

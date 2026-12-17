@@ -2,15 +2,15 @@
   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
   "cases": 15,
   "penny": {
-    "correct": 14,
-    "rate": 93.3
+    "correct": 15,
+    "rate": 100
   },
   "baseline": {
     "correct": 2,
     "rate": 13.3
   },
-  "seconds": 13.4,
-  "ranAt": "2026-12-17T12:34:02.099Z",
+  "seconds": 10.4,
+  "ranAt": "2026-12-17T20:46:54.017Z",
   "rows": [
     {
       "text": "Olek bought the ferry tickets, 210",
@@ -27,7 +27,9 @@
         "description": "ferry tickets",
         "among": "all",
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -54,7 +56,9 @@
           "Tomek"
         ],
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -74,7 +78,9 @@
         "description": "choinkę",
         "among": "all",
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": true
@@ -99,10 +105,12 @@
         "description": "museum",
         "among": [
           "Kasia",
-          "Marta"
+          "me"
         ],
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -126,7 +134,9 @@
         "except": [
           "Olek"
         ],
-        "confidence": 0.9
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -137,10 +147,9 @@
         "kind": "plan"
       },
       "penny": {
-        "kind": "chat",
-        "addressed": true
+        "kind": "plan"
       },
-      "pennyOk": false,
+      "pennyOk": true,
       "baselineOk": false
     },
     {
@@ -234,7 +243,9 @@
         "description": "2 pizzas",
         "among": "all",
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false
@@ -269,11 +280,13 @@
         "currency": "USD",
         "description": "lunch",
         "among": [
-          "Marta",
+          "me",
           "Olek"
         ],
         "except": [],
-        "confidence": 0.95
+        "confidence": 0.95,
+        "already_paid": [],
+        "then_plan": false
       },
       "pennyOk": true,
       "baselineOk": false

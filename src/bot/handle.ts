@@ -146,7 +146,8 @@ async function handleMessage(inb: InboundMessage, deps: Deps): Promise<OutboundA
       out.push({ kind: "text", text: copy.help() });
       break;
     case "chat":
-      if (!inb.isGroup || intent.addressed) out.push({ kind: "text", text: copy.fallback() });
+      // The browser demo is a stand-in group with one visitor typing: never leave them in silence.
+      if (!inb.isGroup || intent.addressed || isBrowserDemo(inb)) out.push({ kind: "text", text: copy.fallback() });
       break;
   }
   return out;
@@ -213,7 +214,7 @@ async function resolveMember(ctx: Ctx, name: string): Promise<Member> {
 async function onExpense(ctx: Ctx, intent: Extract<Intent, { kind: "expense" }>, rawText: string) {
   const { store } = ctx.deps;
   const addressed = /\bpenny\b/i.test(rawText);
-  if (ctx.inb.isGroup && !addressed && intent.confidence < 0.6) return; // probably not a shared cost: stay quiet
+  if (ctx.inb.isGroup && !addressed && intent.confidence < 0.6 && !isBrowserDemo(ctx.inb)) return; // probably not a shared cost: stay quiet
 
   const tab = await ensureTab(ctx);
   const me = await ensureMe(ctx);
@@ -263,6 +264,17 @@ async function onExpense(ctx: Ctx, intent: Extract<Intent, { kind: "expense" }>,
     createdByMemberId: me.id,
   });
 
+  // "Leslie gave me 20" in the same breath: book it as a payback straight away.
+  const paidBack: string[] = [];
+  for (const p of intent.already_paid ?? []) {
+    const from = await resolveMember(ctx, p.from);
+    if (from.id === payer.id) continue;
+    const minor = Math.min(convertMinor(toMinor(p.amount), rate), owedByMember[from.id] ?? convertMinor(toMinor(p.amount), rate));
+    if (minor <= 0) continue;
+    await store.addSettlement({ tabId: tab.id, fromMemberId: from.id, toMemberId: payer.id, minor, source: "inline" });
+    paidBack.push(copy.alreadyPaid(from.name, formatMoney(minor, base)));
+  }
+
   if (ctx.inb.messageId) ctx.out.push({ kind: "react", messageId: ctx.inb.messageId, reaction: "like" });
   const exceptNames = ctx.members.filter((m) => exceptKeys.has(m.id)).map((m) => m.name);
   const bal = await tabBalances(ctx, tab);
@@ -275,10 +287,12 @@ async function onExpense(ctx: Ctx, intent: Extract<Intent, { kind: "expense" }>,
       except: exceptNames,
       converted: currency !== base ? formatMoney(baseMinor, base) : undefined,
     }),
+    ...paidBack,
     copy.position(payer.name, bal[payer.id] ?? 0, base),
   ];
   if (isPlaceholder(me)) lines.push(copy.whoAreYou());
   ctx.out.push({ kind: "text", text: lines.join(" ").replace(". Who's", ".\nWho's") });
+  if (intent.then_plan) await onPlan(ctx);
 
   // Logged from the web page: the group chat hears about it too.
   if (ctx.inb.actAs) {
@@ -315,6 +329,8 @@ export function cleanDescription(d: string): string {
     .trim()
     .slice(0, 60);
 }
+
+const isBrowserDemo = (inb: InboundMessage) => inb.channel === "web" && inb.chatId.startsWith("web:");
 
 async function tabBalances(ctx: Ctx, tab: Tab) {
   const [exps, sets] = await Promise.all([ctx.deps.store.listExpenses(tab.id), ctx.deps.store.listSettlements(tab.id)]);
