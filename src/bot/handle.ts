@@ -376,7 +376,16 @@ async function onPlan(ctx: Ctx) {
     const to = byId.get(t.to);
     const toPerson = to?.personHash ? await store.getPerson(to.personHash) : null;
     const fromPerson = from?.personHash ? await store.getPerson(from.personHash) : null;
-    const line = copy.planLine(from?.name ?? "?", to?.name ?? "?", formatMoney(t.minor, tab.baseCurrency), payLink(toPerson?.payHandles, t.minor, tab.baseCurrency));
+    const link = payLink(toPerson?.payHandles, t.minor, tab.baseCurrency);
+    // Pay details are private: in a group they go to the debtor's direct thread, never into the group.
+    let pay = link;
+    if (ctx.inb.isGroup && link) {
+      if (fromPerson?.directChatId) {
+        ctx.out.push({ kind: "notify", chatId: fromPerson.directChatId, text: copy.payPrivately(to?.name ?? "?", formatMoney(t.minor, tab.baseCurrency), link) });
+        pay = copy.payLinkSent();
+      } else pay = copy.payLinkAsk(to?.name ?? "?");
+    }
+    const line = copy.planLine(from?.name ?? "?", to?.name ?? "?", formatMoney(t.minor, tab.baseCurrency), pay);
     const mention =
       ctx.inb.isGroup && fromPerson?.handle && from ? { handle: fromPerson.handle, start: 0, length: from.name.length } : undefined;
     ctx.out.push({ kind: "text", text: line, mention, ref: { kind: "transfer", data: { tabId: tab.id, from: t.from, to: t.to, minor: t.minor } } });
@@ -417,6 +426,7 @@ async function onPaid(ctx: Ctx, intent: Extract<Intent, { kind: "paid" }>) {
 
 async function onSetName(ctx: Ctx, rawName: string) {
   const { store } = ctx.deps;
+  const reclaimedRef = { value: false };
   const name = rawName.replace(/^(i'?m|i am|call me|it'?s|this is|jestem)\s+/i, "").replace(/[.!]+$/, "").trim();
   if (!name) return;
   await store.setPersonName(ctx.inb.sender.hash, name.slice(0, 32));
@@ -425,6 +435,7 @@ async function onSetName(ctx: Ctx, rawName: string) {
     // A phone number outranks a browser: someone texting from iMessage can take back a name
     // that was only claimed from the tab page.
     let reclaim = false;
+    reclaimedRef.value = false;
     if (existing?.personHash && existing.personHash !== ctx.inb.sender.hash && ctx.inb.channel === "linq") {
       reclaim = (await store.getPerson(existing.personHash))?.channel === "web";
     }
@@ -432,14 +443,19 @@ async function onSetName(ctx: Ctx, rawName: string) {
       if (existing && (!existing.personHash || reclaim)) {
         await store.mergeMembers(ctx.tab.id, existing.id, ctx.me.id);
         await store.bindMember(existing.id, ctx.inb.sender.hash);
+        reclaimedRef.value = reclaim;
       } else await store.renameMember(ctx.me.id, name);
     } else if (!ctx.me) {
-      if (existing && reclaim) await store.bindMember(existing.id, ctx.inb.sender.hash);
+      if (existing && reclaim) {
+        await store.bindMember(existing.id, ctx.inb.sender.hash);
+        reclaimedRef.value = true;
+      }
       else await store.ensureMember(ctx.tab.id, name, ctx.inb.isGroup ? "group" : "sms", ctx.inb.sender.hash);
     }
   }
   const pretty = name.split(/\s+/).map((w) => w[0].toLocaleUpperCase() + w.slice(1)).join(" ");
   ctx.out.push({ kind: "text", text: ctx.tab || ctx.inb.isGroup ? copy.niceToMeet(pretty) : `${copy.niceToMeet(pretty)}\n${copy.startHint()}` });
+  if (reclaimedRef.value) ctx.out.push({ kind: "text", text: copy.reclaimed(pretty) });
 }
 
 async function onPayHandle(ctx: Ctx, handles: PayHandle[]) {

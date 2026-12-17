@@ -9,6 +9,27 @@ export type Version = {
 
 export const VERSIONS: Version[] = [
   {
+    version: "1.2.0",
+    date: "2026-12-17",
+    title: "Room at the table for friends without iPhones",
+    shipped: [
+      "The tab page now takes part: pick your name, tell Penny what you paid, tick your receipt items, mark your transfers sent",
+      "Whatever you do on the page shows up in the group's iMessage thread",
+      "A name belongs to one phone or one browser; texting from your number takes it back if someone claimed it on the page first",
+      "Descriptions lose links before they reach anyone else's thread",
+    ],
+  },
+  {
+    version: "1.1.0",
+    date: "2026-12-17",
+    title: "Send her the receipt",
+    shipped: [
+      "Photograph the bill: Penny reads every line and posts a native iMessage poll so each person taps what they had",
+      "Shared dishes split between whoever tapped them; service, tax and tip spread in proportion",
+      "Try it in the browser with a Kraków dinner receipt or a Brooklyn pizza one",
+    ],
+  },
+  {
     version: "1.0.0",
     date: "2026-12-14",
     title: "Penny keeps the tab",

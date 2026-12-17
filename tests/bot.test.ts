@@ -323,9 +323,35 @@ describe("phone outranks browser", () => {
     const tabId = (await store.getChat("group-1"))!.activeTabId!;
     await store.upsertPerson({ hash: "u_browser", channel: "web" });
     const squatted = await store.ensureMember(tabId, "Marta", "web", "u_browser");
-    await handle(msg({ who: "Marta", text: "I'm Marta" }), d);
+    const said = await handle(msg({ who: "Marta", text: "I'm Marta" }), d);
+    expect(texts(said).join("\n")).toMatch(/tab page no longer speaks for Marta/);
     const marta = (await store.listMembers(tabId)).find((m) => m.name === "Marta")!;
     expect(marta.id).toBe(squatted.id);
     expect(marta.personHash).toBe("u_Marta");
+  });
+});
+
+describe("pay details stay private", () => {
+  it("never posts a pay link into the group; the debtor gets it in their own thread", async () => {
+    const d = deps(
+      scripted({
+        "I'm Tomek": { kind: "set_name", name: "Tomek" },
+        "I'm Kasia": { kind: "set_name", name: "Kasia" },
+        "my revolut is @tomek_w": { kind: "pay_handle", handles: [{ kind: "revolut", value: "@tomek_w" }] },
+        "paid 100 for wine": { kind: "expense", payer: "me", amount: 100, currency: null, description: "wine", among: "all", except: [], confidence: 0.9 },
+      }),
+    );
+    await handle(msg({ who: "Tomek", text: "I'm Tomek" }), d);
+    await handle(msg({ who: "Kasia", text: "I'm Kasia" }), d);
+    // Kasia has also texted Penny directly once, so Penny can reach her privately.
+    await store.upsertPerson({ hash: "u_Kasia", channel: "linq", directChatId: "dm-kasia" });
+    await handle(msg({ who: "Tomek", text: "my revolut is @tomek_w", chatId: "dm-tomek", isGroup: false }), d);
+    await handle(msg({ who: "Tomek", text: "paid 100 for wine" }), d);
+    const plan = await handle(msg({ who: "Kasia", text: "who owes what?" }), d);
+    expect(texts(plan).join("\n")).not.toMatch(/revolut/);
+    expect(texts(plan).join("\n")).toMatch(/sent to you privately/);
+    const dm = plan.find((a) => a.kind === "notify");
+    expect(dm && dm.kind === "notify" && dm.chatId).toBe("dm-kasia");
+    expect(dm && dm.kind === "notify" && dm.text).toMatch(/revolut\.me\/tomek_w/);
   });
 });
