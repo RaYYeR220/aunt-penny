@@ -15,7 +15,7 @@ const Body = z.object({
   currency: z.enum(CURRENCIES).default("PLN"),
   messageId: z.string().max(80).optional(),
   text: z.string().max(500).optional(),
-  image: z.string().url().max(500).optional(),
+  image: z.enum(["wigilia", "brooklyn"]).optional(), // the browser demo may only send the bundled sample receipts
   vote: z.object({ pollMessageId: z.string().max(80), optionId: z.string().max(100), added: z.boolean() }).optional(),
   people: z.array(z.string().min(1).max(24)).max(8).optional(),
 });
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   const eventId = `web_${randomUUID()}`;
   const inbound = b.vote
     ? ({ type: "poll_vote", eventId, channel: "web", chatId, isGroup: true, sender, ...b.vote } as const)
-    : ({ type: "message", eventId, channel: "web", chatId, isGroup: true, sender, messageId: b.messageId, text: b.text ?? "", images: b.image ? [b.image] : [] } as const);
+    : ({ type: "message", eventId, channel: "web", chatId, isGroup: true, sender, messageId: b.messageId, text: b.text ?? "", images: b.image ? [`${deps.baseUrl}/receipts/${b.image}.jpg`] : [] } as const);
 
   if (inbound.type === "message") await store.logTurn({ channel: "web", chatRef: chatId.slice(0, 12), direction: "in", text: redact(inbound.text || "[photo]") });
   let actions: WebAction[];

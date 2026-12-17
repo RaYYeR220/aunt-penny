@@ -11,7 +11,7 @@ export interface Llm {
 const BASE_URL = process.env.NEBIUS_BASE_URL ?? "https://api.tokenfactory.nebius.com/v1";
 export const TEXT_MODEL = process.env.NEBIUS_TEXT_MODEL ?? "Qwen/Qwen3-30B-A3B-Instruct-2507";
 export const FALLBACK_MODEL = process.env.NEBIUS_FALLBACK_MODEL ?? "zai-org/GLM-5.3-Flash";
-export const VISION_MODEL = process.env.NEBIUS_VISION_MODEL ?? "nvidia/Nemotron-3.5-Super-VL";
+export const VISION_MODEL = process.env.NEBIUS_VISION_MODEL ?? "Qwen/Qwen3.8-27B";
 
 /** Open-weight models on Nebius Token Factory through its OpenAI-compatible chat completions API. */
 export class NebiusLlm implements Llm {

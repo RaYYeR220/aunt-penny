@@ -16,13 +16,28 @@ const PROMPT = `Read this shop or restaurant receipt. Return ONLY JSON:
 {"merchant":STRING|null,"currency":"PLN"|"EUR"|"USD"|"GBP"|null,"items":[{"name":SHORT_NAME,"qty":NUMBER,"total":LINE_TOTAL}],"total":GRAND_TOTAL}
 Rules: one entry per purchased line, line total includes its quantity, discounts as negative lines, skip tax summaries, card slips, change and subtotal lines. Numbers with a comma decimal (12,50) mean 12.50. Short item names a person would recognise ("Pierogi", "House red 0.5l").`;
 
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+/** Downloads the photo ourselves (Linq media links can expire) and hands the model a data URL. */
+async function toDataUrl(imageUrl: string): Promise<string> {
+  if (imageUrl.startsWith("data:")) return imageUrl;
+  const res = await fetch(imageUrl, { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new Error(`image ${res.status}`);
+  const type = res.headers.get("content-type") ?? "image/jpeg";
+  if (!type.startsWith("image/")) throw new Error("not an image");
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > MAX_IMAGE_BYTES) throw new Error("image too large");
+  return `data:${type};base64,${buf.toString("base64")}`;
+}
+
 export async function readReceipt(llm: Llm, imageUrl: string): Promise<ReceiptReading> {
+  const dataUrl = await toDataUrl(imageUrl);
   const { text } = await llm.complete({
     purpose: "receipt",
     model: VISION_MODEL,
     maxTokens: 1200,
     timeoutMs: 25000,
-    messages: [{ role: "user", content: [{ type: "text", text: PROMPT }, { type: "image_url", image_url: { url: imageUrl } }] }],
+    messages: [{ role: "user", content: [{ type: "text", text: PROMPT }, { type: "image_url", image_url: { url: dataUrl } }] }],
   });
   const parsed = ReceiptSchema.parse(extractJson(text));
   return {

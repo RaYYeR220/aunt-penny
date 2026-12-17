@@ -6,13 +6,19 @@ import type { WebAction } from "@/channels/web";
 type Bubble =
   | { id: string; from: string; kind: "text"; text: string; mention?: string; reaction?: string; sticker?: string }
   | { id: string; from: "Penny"; kind: "poll"; options: { id: string; text: string; voters: string[] }[]; sticker?: string }
-  | { id: string; from: "Penny"; kind: "link"; url: string; reaction?: string; sticker?: string };
+  | { id: string; from: "Penny"; kind: "link"; url: string; reaction?: string; sticker?: string }
+  | { id: string; from: string; kind: "image"; url: string; reaction?: string; sticker?: string };
+
+const RECEIPTS = [
+  { key: "wigilia", label: "Kraków dinner receipt" },
+  { key: "brooklyn", label: "Brooklyn pizza receipt" },
+] as const;
 
 type Model = { model: string; latencyMs: number; tokensPerSec: number | null } | null;
 
 const PEOPLE = ["Kasia", "Tomek", "Marta", "Olek"];
 const SUGGESTIONS: Record<string, string[]> = {
-  Kasia: ["I got the tree, 180", "I paid Tomek back", "who owes what?"],
+  Kasia: ["I got the tree, 180", "done", "I paid Tomek back", "who owes what?"],
   Tomek: ["paid 312 for the carp and wine, everyone except Marta", "who owes what?", "my revolut is @tomek"],
   Marta: ["I paid 96 for pierogi for me and Olek", "I paid Tomek back", "who owes what?"],
   Olek: ["paid €40 for mulled wine", "I paid Kasia back", "undo"],
@@ -105,6 +111,13 @@ export function GroupChat({ currency = "PLN" as "PLN" | "EUR" | "USD" | "GBP" })
     await call({ text: t, messageId: id });
   }
 
+  async function sendReceipt(key: (typeof RECEIPTS)[number]["key"]) {
+    if (busy) return;
+    const id = `u_${Date.now()}`;
+    setBubbles((prev) => [...prev, { id, from: persona, kind: "image", url: `/receipts/${key}.jpg` }]);
+    await call({ image: key, messageId: id });
+  }
+
   async function vote(pollId: string, optionId: string) {
     let added = true;
     setBubbles((prev) =>
@@ -174,6 +187,10 @@ export function GroupChat({ currency = "PLN" as "PLN" | "EUR" | "USD" | "GBP" })
                     )}
                   </div>
                 )}
+                {b.kind === "image" && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={b.url} alt="Receipt photo" className="w-[190px] rounded-[18px] border border-line" />
+                )}
                 {b.kind === "link" && (
                   <a href={b.url} target="_blank" rel="noreferrer" className="block rounded-[20px] bg-bubble-penny px-3.5 py-2.5 text-[14px] underline underline-offset-2 break-all">
                     {b.url.replace(/^https?:\/\//, "")}
@@ -232,6 +249,11 @@ export function GroupChat({ currency = "PLN" as "PLN" | "EUR" | "USD" | "GBP" })
           ))}
         </div>
         <div className="flex flex-wrap gap-1.5">
+          {RECEIPTS.map((r) => (
+            <button key={r.key} disabled={busy} onClick={() => sendReceipt(r.key)} className="rounded-full border border-dashed border-ink/25 px-3 py-1 text-[13px] text-muted hover:text-ink disabled:opacity-50">
+              📎 {r.label}
+            </button>
+          ))}
           {suggestions.map((s) => (
             <button key={s} disabled={busy} onClick={() => send(s)} className="rounded-full border border-line px-3 py-1 text-[13px] text-muted hover:text-ink hover:border-ink/30 disabled:opacity-50">
               {s}

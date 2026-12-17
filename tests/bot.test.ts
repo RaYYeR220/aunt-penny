@@ -239,3 +239,44 @@ describe("webhook plumbing", () => {
     expect(redact("call +48 600 123 456 or a@b.co, IBAN PL61 1090 1014 0000 0712 1981 2874")).toBe("call [phone] or [email], IBAN [iban]");
   });
 });
+
+describe("receipts", () => {
+  it("turns a receipt into a poll, records votes, and splits with the service charge spread pro rata", async () => {
+    const d = deps(
+      scripted({
+        "I'm Kasia": { kind: "set_name", name: "Kasia" },
+        "I'm Tomek": { kind: "set_name", name: "Tomek" },
+      }),
+      {
+        readReceipt: async () => ({
+          merchant: "Bistro",
+          currency: "PLN",
+          items: [
+            { name: "Pierogi", minor: 3600 },
+            { name: "Karp", minor: 6400 },
+          ],
+          totalMinor: 11000, // 1000 of service on top of 10000 of food
+        }),
+      },
+    );
+    await handle(msg({ who: "Kasia", text: "I'm Kasia" }), d);
+    await handle(msg({ who: "Tomek", text: "I'm Tomek" }), d);
+    const out = await handle({ ...msg({ who: "Kasia", text: "" }), images: ["https://example.test/r.jpg"] }, d);
+    const poll = out.find((a) => a.kind === "poll");
+    expect(poll && poll.kind === "poll" && poll.options).toEqual(["Pierogi · 36 zł", "Karp · 64 zł"]);
+    expect(texts(out).join("\n")).toMatch(/spread the difference/);
+
+    // The channel stores option ids for the poll it sent.
+    await store.saveMessageRef("poll-1", "group-1", "receipt_poll", { ...(poll as { ref: { data: Record<string, unknown> } }).ref.data, options: { o0: 0, o1: 1 } });
+    const vote = (who: string, optionId: string) =>
+      handle({ type: "poll_vote", eventId: ev(), channel: "linq", chatId: "group-1", isGroup: true, sender: { hash: `u_${who}` }, pollMessageId: "poll-1", optionId, added: true }, d);
+    await vote("Kasia", "o0");
+    await vote("Tomek", "o1");
+    // A vote from another chat for the same poll is ignored.
+    await handle({ type: "poll_vote", eventId: ev(), channel: "linq", chatId: "other", isGroup: true, sender: { hash: "u_Kasia" }, pollMessageId: "poll-1", optionId: "o1", added: true }, d);
+
+    const done = await handle(msg({ who: "Kasia", text: "done" }), d);
+    expect(texts(done)[0]).toMatch(/Tomek: 70,40 zł/); // 6400 + 64% of 1000
+    expect(texts(done)[0]).toMatch(/Kasia: 39,60 zł/); // 3600 + 36% of 1000
+  });
+});
