@@ -25,9 +25,23 @@ async function toDataUrl(imageUrl: string): Promise<string> {
   if (!res.ok) throw new Error(`image ${res.status}`);
   const type = res.headers.get("content-type") ?? "image/jpeg";
   if (!type.startsWith("image/")) throw new Error("not an image");
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length > MAX_IMAGE_BYTES) throw new Error("image too large");
-  return `data:${type};base64,${buf.toString("base64")}`;
+  if (Number(res.headers.get("content-length") ?? 0) > MAX_IMAGE_BYTES) throw new Error("image too large");
+  if (!res.body) throw new Error("empty image");
+  // Read as a stream and stop as soon as the cap is passed, whatever the headers claimed.
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = res.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_IMAGE_BYTES) {
+      await reader.cancel();
+      throw new Error("image too large");
+    }
+    chunks.push(value);
+  }
+  return `data:${type};base64,${Buffer.concat(chunks).toString("base64")}`;
 }
 
 export async function readReceipt(llm: Llm, imageUrl: string): Promise<ReceiptReading> {

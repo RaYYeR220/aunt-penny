@@ -280,3 +280,27 @@ describe("receipts", () => {
     expect(texts(done)[0]).toMatch(/Kasia: 39,60 zł/); // 3600 + 36% of 1000
   });
 });
+
+describe("tab page (web) participation", () => {
+  it("lets a member without iMessage log an expense and tells the group chat", async () => {
+    const d = deps(
+      scripted({
+        "I'm Kasia": { kind: "set_name", name: "Kasia" },
+        "I paid 96 for pierogi": { kind: "expense", payer: "me", amount: 96, currency: null, description: "pierogi", among: "all", except: [], confidence: 0.9 },
+      }),
+    );
+    await handle({ ...msg({ who: "Kasia", text: "I'm Kasia" }), channel: "linq" }, d);
+    const tabId = (await store.getChat("group-1"))!.activeTabId!;
+    const marta = await store.ensureMember(tabId, "Marta", "web");
+    await store.upsertChat({ id: `tabweb:${tabId}`, channel: "web", isGroup: false, activeTabId: tabId });
+    await store.setChatTab(`tabweb:${tabId}`, tabId);
+
+    const out = await handle({ ...msg({ who: "web-marta", text: "I paid 96 for pierogi", chatId: `tabweb:${tabId}`, isGroup: false }), channel: "web", actAs: marta.id }, d);
+    expect(texts(out)[0]).toContain("Marta paid 96 zł for pierogi, split 2 ways");
+    const note = out.find((a) => a.kind === "notify");
+    expect(note && note.kind === "notify" && note.chatId).toBe("group-1");
+
+    // Acting as someone who is not in the tab does nothing.
+    expect(await handle({ ...msg({ who: "x", text: "I paid 96 for pierogi", chatId: `tabweb:${tabId}`, isGroup: false }), channel: "web", actAs: "not-a-member" }, d)).toEqual([]);
+  });
+});

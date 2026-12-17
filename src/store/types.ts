@@ -61,6 +61,8 @@ export interface Store {
   listMemberChats(tabId: string): Promise<{ memberId: string; personHash: string; chatId: string }[]>;
 
   listMembers(tabId: string): Promise<Member[]>;
+  /** iMessage group chats that keep this tab. */
+  listGroupChats(tabId: string): Promise<string[]>;
   findMemberByPerson(tabId: string, personHash: string): Promise<Member | null>;
   /** Finds a member by name (case-insensitive) or creates it. Never steals a name bound to someone else. */
   ensureMember(tabId: string, name: string, joinedVia: string, personHash?: string | null): Promise<Member>;

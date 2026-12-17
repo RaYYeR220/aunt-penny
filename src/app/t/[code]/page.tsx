@@ -4,6 +4,7 @@ import { Footer, Nav } from "@/components/site";
 import { getStore } from "@/store/pg";
 import { loadTabView } from "@/lib/tabview";
 import { formatMoney } from "@/lib/money";
+import { TabActions } from "@/components/TabActions";
 
 export const metadata = { title: "A tab kept by Aunt Penny", robots: { index: false } };
 
@@ -57,6 +58,14 @@ async function TabBody({ params, searchParams }: PageProps<"/t/[code]">) {
           </ul>
         </div>
       </section>
+
+      <TabActions
+        code={view.code}
+        k={typeof k === "string" ? k : ""}
+        members={view.members.map((m) => ({ id: m.id, name: m.name }))}
+        receipt={view.receipt}
+        plan={view.plan.map((t) => ({ fromId: t.fromId, to: t.to, amount: formatMoney(t.minor, c) }))}
+      />
 
       <section className="mt-10">
         <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">Expenses</h2>

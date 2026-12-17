@@ -21,6 +21,8 @@ export type InboundMessage = {
   messageId?: string;
   text: string;
   images: string[];
+  /** Web tab page only: the member the visitor picked ("I'm Marta"). The page link's secret is the access check. */
+  actAs?: string;
 };
 
 export type InboundVote = {

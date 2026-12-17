@@ -83,6 +83,9 @@ export class MemoryStore implements Store {
     }
     return out;
   }
+  async listGroupChats(tabId: string) {
+    return [...this.chats.values()].filter((c) => c.isGroup && c.activeTabId === tabId && c.channel === "linq").map((c) => c.id);
+  }
   async listMembers(tabId: string) {
     return [...this.members.values()].filter((m) => m.tabId === tabId).sort((a, b) => +a.createdAt - +b.createdAt);
   }

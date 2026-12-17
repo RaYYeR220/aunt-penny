@@ -60,7 +60,8 @@ async function handleMessage(inb: InboundMessage, deps: Deps): Promise<OutboundA
   }
 
   let members = tab ? await store.listMembers(tab.id) : [];
-  let me = tab ? members.find((m) => m.personHash === person.hash) ?? null : null;
+  let me = tab ? members.find((m) => (inb.actAs ? m.id === inb.actAs : m.personHash === person.hash)) ?? null : null;
+  if (inb.actAs && !me) return []; // a web visitor can only speak as a member of this tab
   if (tab && !me && person.displayName) {
     me = await store.ensureMember(tab.id, person.displayName, inb.isGroup ? "group" : "sms", person.hash);
     members = await store.listMembers(tab.id);
@@ -271,6 +272,17 @@ async function onExpense(ctx: Ctx, intent: Extract<Intent, { kind: "expense" }>,
   ];
   if (isPlaceholder(me)) lines.push(copy.whoAreYou());
   ctx.out.push({ kind: "text", text: lines.join(" ").replace(". Who's", ".\nWho's") });
+
+  // Logged from the web page: the group chat hears about it too.
+  if (ctx.inb.actAs) {
+    for (const chatId of await store.listGroupChats(tab.id)) {
+      ctx.out.push({
+        kind: "notify",
+        chatId,
+        text: `${me.name} added ${formatMoney(amountMinor, currency)}${row.description ? ` for ${row.description}` : ""} on the tab page, split ${among.length} ways.`,
+      });
+    }
+  }
 
   // Shared tabs live in separate direct chats: tell everyone else what changed for them.
   if (tab.kind === "shared") {

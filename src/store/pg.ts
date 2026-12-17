@@ -123,6 +123,13 @@ export class PgStore implements Store {
     return rows.filter((r): r is { memberId: string; personHash: string; chatId: string } => !!r.chatId);
   }
 
+  async listGroupChats(tabId: string) {
+    const rows = await this.db
+      .select({ id: s.chats.id })
+      .from(s.chats)
+      .where(and(eq(s.chats.activeTabId, tabId), eq(s.chats.isGroup, true), eq(s.chats.channel, "linq")));
+    return rows.map((r) => r.id);
+  }
   async listMembers(tabId: string) {
     const rows = await this.db.select().from(s.members).where(eq(s.members.tabId, tabId)).orderBy(s.members.createdAt);
     return rows.map(toMember);
