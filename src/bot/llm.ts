@@ -13,7 +13,7 @@ export const TEXT_MODEL = process.env.NEBIUS_TEXT_MODEL ?? "Qwen/Qwen3-30B-A3B-I
 export const FALLBACK_MODEL = process.env.NEBIUS_FALLBACK_MODEL ?? "zai-org/GLM-5.3-Flash";
 export const VISION_MODEL = process.env.NEBIUS_VISION_MODEL ?? "Qwen/Qwen3.8-27B";
 
-/** Open-weight models on Nebius Token Factory through its OpenAI-compatible chat completions API. */
+/** Open-weight models on Nebius Token Factory through its chat completions API. */
 export class NebiusLlm implements Llm {
   constructor(
     private apiKey = process.env.NEBIUS_API_KEY ?? "",

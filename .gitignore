@@ -40,16 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local tooling notes
-AGENTS.md
-CLAUDE.md
-.claude/
-.remember/
-*-internal/
-ui-prototypes/
-mockups/
-variants/
-design-ref/
 
 .vercel
 .env*
+!.env.example
