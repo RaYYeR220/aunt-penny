@@ -9,8 +9,8 @@
     "correct": 13,
     "rate": 32.5
   },
-  "seconds": 44.9,
-  "ranAt": "2026-12-17T20:47:40.989Z",
+  "seconds": 27.3,
+  "ranAt": "2026-12-17T20:53:29.551Z",
   "rows": [
     {
       "text": "paid 312 for the carp and wine, everyone except Marta",
@@ -33,7 +33,7 @@
         "except": [
           "Marta"
         ],
-        "confidence": 0.95,
+        "confidence": 1,
         "already_paid": [],
         "then_plan": false
       },
@@ -56,7 +56,7 @@
         "description": "tree",
         "among": "all",
         "except": [],
-        "confidence": 0.95,
+        "confidence": 1,
         "already_paid": [],
         "then_plan": false
       },
@@ -79,7 +79,7 @@
         "description": "mulled wine",
         "among": "all",
         "except": [],
-        "confidence": 0.9,
+        "confidence": 1,
         "already_paid": [],
         "then_plan": false
       },
@@ -182,7 +182,7 @@
         "description": "groceries",
         "among": "all",
         "except": [],
-        "confidence": 0.95,
+        "confidence": 1,
         "already_paid": [],
         "then_plan": false
       },
@@ -229,13 +229,13 @@
         "payer": "Tomek",
         "amount": 60,
         "currency": "USD",
-        "description": "for the uber",
+        "description": "Uber",
         "among": [
           "Tomek",
           "Kasia"
         ],
         "except": [],
-        "confidence": 0.95,
+        "confidence": 1,
         "already_paid": [],
         "then_plan": false
       },
@@ -317,7 +317,7 @@
       },
       "penny": {
         "kind": "paid",
-        "from": "me",
+        "from": "Tomek",
         "to": "Kasia",
         "amount": null
       },
@@ -677,7 +677,7 @@
         "description": "mince pies at the station",
         "among": "all",
         "except": [],
-        "confidence": 0.95,
+        "confidence": 0.9,
         "already_paid": [],
         "then_plan": false
       },

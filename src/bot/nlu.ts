@@ -36,6 +36,14 @@ export const IntentSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("new_tab"), name: z.string().min(1).max(40), currency }),
   z.object({ kind: z.literal("add_people"), names: names.min(1) }),
   z.object({ kind: z.literal("undo") }),
+  z.object({
+    kind: z.literal("amend"),
+    amount: z.number().positive().max(1_000_000).nullable().catch(null).default(null),
+    payer: z.string().min(1).max(40).nullable().catch(null).default(null),
+    among: z.union([z.literal("all"), names]).nullable().catch(null).default(null),
+    except: names.catch([]).default([]),
+    description: z.string().max(80).nullable().catch(null).default(null),
+  }),
   z.object({ kind: z.literal("list") }),
   z.object({ kind: z.literal("claims_done") }),
   z.object({ kind: z.literal("help") }),
@@ -70,7 +78,7 @@ const SYSTEM = `You read one chat message sent to Aunt Penny, a bot that keeps a
 
 Intents:
 - {"kind":"expense","payer":NAME|"me","amount":NUMBER,"currency":"PLN"|"EUR"|"USD"|"GBP"|null,"description":SHORT,"among":"all"|[NAMES],"except":[NAMES],"confidence":0..1,"already_paid":[{"from":NAME,"amount":NUMBER}],"then_plan":BOOL}
-  already_paid: anyone the message says has already paid the payer back part of this ("Leslie gave me 20" -> [{"from":"Leslie","amount":20}]; "Chris gave me 0" adds nothing). then_plan: true if the same message also asks who owes what or how to settle.
+  already_paid: money someone already gave or sent the payer towards THIS expense, in the same message ("Leslie gave me 20" -> [{"from":"Leslie","amount":20}]; "Chris gave me 0" adds nothing). Match misspelled names to the people mentioned ("lelie" = "Leslie"). Never drop a payback the message states. then_plan: true if the same message also asks who owes what or how to settle.
   Someone paid for something the group shares. payer = whoever the message says paid, bought, got, grabbed or covered it; "me" only when the sender says I/me or names nobody. "me"/"I" = the sender. "for me and Kasia" -> among ["me","Kasia"]. "split with Kasia" or "shared with Kasia" -> among ["me","Kasia"] (the sender is always in a split they describe). "everyone except Marta" -> among "all", except ["Marta"]. Quantities multiply: "3 bottles at 45 each" -> amount 135. Money nobody paid (a saving, a discount, a price seen in a shop, a budget) is NOT an expense: use chat. Currency null if not stated (zł/pln->PLN, €/eur->EUR, $->USD, £->GBP). confidence < 0.6 if it might be a private purchase or a joke.
 - {"kind":"plan"}  who owes what / settle up / balances.
 - {"kind":"paid","from":NAME|"me","to":NAME|"me","amount":NUMBER|null}  someone sent money to settle ("I paid Kasia back", "Tomek sent me 50").
@@ -79,6 +87,7 @@ Intents:
 - {"kind":"new_tab","name":NAME,"currency":...}  start a new shared tab ("new tab ski trip in euros").
 - {"kind":"add_people","names":[NAMES]}  add people to the tab without an expense.
 - {"kind":"undo"}  remove the last expense.
+- {"kind":"amend","amount":NUMBER|null,"payer":NAME|"me"|null,"among":"all"|[NAMES]|null,"except":[NAMES],"description":SHORT|null}  the message corrects or clarifies the most recent expense instead of adding a new one ("lunch is for 3 of us", "actually it was 70", "Maya wasn't there", "that was for me and Leo"). Only fill what changes; null keeps it. If a message repeats a recent expense's amount to say who it was for, it is amend, not a new expense.
 - {"kind":"list"}  list expenses.
 - {"kind":"claims_done"}  finished claiming receipt items.
 - {"kind":"help"}

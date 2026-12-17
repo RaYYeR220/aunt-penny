@@ -30,7 +30,7 @@ The property tests check the result against an independent backtracking solver o
 
 ## Does it understand people?
 
-On 40 hand-labelled holiday messages (English, plus a few in Polish), Penny reads 39 correctly (97.5%); on a fresh held-out set of 12, written after the last prompt change and run once, all 12. A keyword parser that grabs the first number and assumes the sender paid scores 32.5% and 16.7%. Cases, grader and results are in `eval/`; every claim is listed with its evidence in [CLAIMS.md](CLAIMS.md).
+On 40 hand-labelled holiday messages (English, plus a few in Polish), Penny reads 39 correctly (97.5%); on a fresh held-out set of 12 that was never used to tune the prompt, all 12. A keyword parser that grabs the first number and assumes the sender paid scores 32.5% and 16.7%. Cases, grader and results are in `eval/`; every claim is listed with its evidence in [CLAIMS.md](CLAIMS.md).
 
 ## How it works
 

@@ -9,8 +9,8 @@
     "correct": 2,
     "rate": 16.7
   },
-  "seconds": 9.4,
-  "ranAt": "2026-12-17T20:48:07.726Z",
+  "seconds": 12.9,
+  "ranAt": "2026-12-17T20:53:43.775Z",
   "rows": [
     {
       "text": "got the cabin for 3 nights, $840",
@@ -117,7 +117,7 @@
         "except": [
           "Maya"
         ],
-        "confidence": 0.9,
+        "confidence": 0.95,
         "already_paid": [],
         "then_plan": true
       },
@@ -200,7 +200,7 @@
         "handles": [
           {
             "kind": "cashapp",
-            "value": "avaw"
+            "value": "$avaw"
           }
         ]
       },
@@ -250,7 +250,7 @@
         "currency": "GBP",
         "description": "pub quiz entry",
         "among": [
-          "Ava",
+          "me",
           "Noah"
         ],
         "except": [],

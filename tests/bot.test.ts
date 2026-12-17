@@ -411,3 +411,38 @@ describe("real-world message from a tester", () => {
     expect(texts(out).join("\n")).toMatch(/only do money/);
   });
 });
+
+describe("follow-ups correct the last expense instead of adding one", () => {
+  it("treats a repeat of the same amount as a clarification (the live bug from Dec 17)", async () => {
+    const d = deps(
+      scripted({
+        "I bought lunch for T and L, spent 62.1": { kind: "expense", payer: "me", amount: 62.1, currency: "USD", description: "lunch", among: ["me", "T", "L"], except: [], confidence: 0.9 },
+        // what the model actually produced for the follow-up
+        "Lunch is for 3 of us": { kind: "expense", payer: "L", amount: 62.1, currency: "USD", description: "lunch", among: "all", except: [], confidence: 0.8 },
+      }),
+    );
+    await handle(msg({ who: "Ava", chatId: "dm-ava", isGroup: false, text: "I bought lunch for T and L, spent 62.1" }), d);
+    const out = await handle(msg({ who: "Ava", chatId: "dm-ava", isGroup: false, text: "Lunch is for 3 of us" }), d);
+    const tabId = (await store.getChat("dm-ava"))!.activeTabId!;
+    expect(await store.listExpenses(tabId)).toHaveLength(1);
+    expect(texts(out)[0]).toMatch(/That's how I have it: \$62\.10, split 3 ways/);
+  });
+
+  it("applies an explicit amend to the sender's last expense", async () => {
+    const d = deps(
+      scripted({
+        "I'm Ava": { kind: "set_name", name: "Ava" },
+        "paid 90 for dinner": { kind: "expense", payer: "me", amount: 90, currency: "USD", description: "dinner", among: ["me", "Noah", "Maya"], except: [], confidence: 0.9 },
+        "actually it was 120 and Maya wasn't there": { kind: "amend", amount: 120, payer: null, among: null, except: ["Maya"], description: null },
+      }),
+    );
+    await handle(msg({ who: "Ava", text: "I'm Ava" }), d);
+    await handle(msg({ who: "Ava", text: "paid 90 for dinner" }), d);
+    const out = await handle(msg({ who: "Ava", text: "actually it was 120 and Maya wasn't there" }), d);
+    expect(texts(out)[0]).toMatch(/Changed it: Ava paid \$120 for dinner, split between you and Noah\. Ava is owed/);
+    const tabId = (await store.getChat("group-1"))!.activeTabId!;
+    const exps = await store.listExpenses(tabId);
+    expect(exps).toHaveLength(1);
+    expect(exps[0].amountMinor).toBe(12000);
+  });
+});

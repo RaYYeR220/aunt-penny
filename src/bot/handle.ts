@@ -136,6 +136,9 @@ async function handleMessage(inb: InboundMessage, deps: Deps): Promise<OutboundA
     case "undo":
       await onUndo(ctx);
       break;
+    case "amend":
+      await onAmend(ctx, intent);
+      break;
     case "list":
       await onList(ctx);
       break;
@@ -218,6 +221,12 @@ async function onExpense(ctx: Ctx, intent: Extract<Intent, { kind: "expense" }>,
 
   const tab = await ensureTab(ctx);
   const me = await ensureMe(ctx);
+  // Same amount from the same person minutes after their last entry: a clarification, not a second lunch.
+  const recent = await lastOwnExpense(ctx, 15 * 60 * 1000);
+  if (recent && recent.amountMinor === toMinor(intent.amount) && (!intent.currency || intent.currency === recent.currency)) {
+    await onAmend(ctx, { kind: "amend", amount: null, payer: null, among: intent.among === "all" && intent.except.length === 0 ? null : intent.among, except: intent.except, description: null });
+    return;
+  }
   const payer = await resolveMember(ctx, intent.payer);
 
   let among: Member[];
@@ -534,6 +543,70 @@ async function onAddPeople(ctx: Ctx, names: string[]) {
   const added: string[] = [];
   for (const n of names) added.push((await resolveMember(ctx, n)).name);
   ctx.out.push({ kind: "text", text: copy.added(added) });
+}
+
+/** The expense this sender most recently put on the tab. */
+async function lastOwnExpense(ctx: Ctx, withinMs = Infinity): Promise<ExpenseRow | null> {
+  if (!ctx.tab || !ctx.me) return null;
+  const exps = await ctx.deps.store.listExpenses(ctx.tab.id);
+  const mine = [...exps].reverse().find((e) => e.createdByMemberId === ctx.me!.id);
+  if (!mine || Date.now() - mine.createdAt.getTime() > withinMs) return null;
+  return mine;
+}
+
+async function onAmend(ctx: Ctx, intent: Extract<Intent, { kind: "amend" }>) {
+  const { store } = ctx.deps;
+  const last = await lastOwnExpense(ctx);
+  if (!last || !ctx.tab) {
+    ctx.out.push({ kind: "text", text: copy.nothingToAmend() });
+    return;
+  }
+  const tab = ctx.tab;
+  const payer = intent.payer ? await resolveMember(ctx, intent.payer) : ctx.members.find((m) => m.id === last.payerMemberId)!;
+  let among: Member[];
+  if (intent.among === null) among = ctx.members.filter((m) => m.id in last.owed);
+  else if (intent.among === "all") among = [...ctx.members];
+  else {
+    among = [];
+    for (const n of intent.among) among.push(await resolveMember(ctx, n));
+  }
+  const exceptIds = new Set<string>();
+  for (const n of intent.except ?? []) exceptIds.add((await resolveMember(ctx, n)).id);
+  among = among.filter((m, i, arr) => !exceptIds.has(m.id) && arr.findIndex((x) => x.id === m.id) === i);
+  if (among.length === 0) among = [payer];
+  const amountMinor = intent.amount ? toMinor(intent.amount) : last.amountMinor;
+  const baseMinor = convertMinor(amountMinor, last.fxRate);
+  const owed = splitEqual(
+    baseMinor,
+    among.map((m) => m.id),
+  );
+  const unchanged =
+    payer.id === last.payerMemberId && amountMinor === last.amountMinor && Object.keys(owed).sort().join() === Object.keys(last.owed).sort().join();
+  const description = intent.description ? cleanDescription(intent.description) : last.description;
+  if (unchanged && description === last.description) {
+    ctx.out.push({ kind: "text", text: copy.alreadyThat(formatMoney(last.amountMinor, last.currency), among.length) });
+    return;
+  }
+  await store.voidExpense(last.id);
+  await store.addExpense({
+    tabId: last.tabId,
+    payerMemberId: payer.id,
+    amountMinor,
+    currency: last.currency,
+    fxRate: last.fxRate,
+    baseMinor,
+    description,
+    owed,
+    source: last.source,
+    sourceRef: ctx.inb.messageId ?? last.sourceRef,
+    createdByMemberId: last.createdByMemberId,
+  });
+  if (ctx.inb.messageId) ctx.out.push({ kind: "react", messageId: ctx.inb.messageId, reaction: "like" });
+  const bal = await tabBalances(ctx, tab);
+  ctx.out.push({
+    kind: "text",
+    text: `${copy.amended({ payer: payer.name, amount: formatMoney(amountMinor, last.currency), what: description, names: among.map((m) => (m.id === ctx.me?.id ? "you" : m.name)) })} ${copy.position(payer.name, bal[payer.id] ?? 0, tab.baseCurrency)}`,
+  });
 }
 
 async function onUndo(ctx: Ctx) {

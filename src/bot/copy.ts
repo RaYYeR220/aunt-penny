@@ -53,6 +53,10 @@ export const copy = {
   added: (names: string[]) => `Added ${names.join(", ")} to the tab.`,
   undone: (what: string) => `Taken back: ${what}.`,
   nothingToUndo: () => "There's nothing of yours to take back.",
+  nothingToAmend: () => "There's nothing of yours to change yet. Tell me what you paid first.",
+  alreadyThat: (amount: string, n: number) => `That's how I have it: ${amount}, split ${n} ways.`,
+  amended: (o: { payer: string; amount: string; what: string; names: string[] }) =>
+    `Changed it: ${o.payer} paid ${o.amount}${o.what ? ` for ${o.what}` : ""}, split between ${o.names.length > 1 ? `${o.names.slice(0, -1).join(", ")} and ${o.names.at(-1)}` : o.names[0]}.`,
   listHeader: (n: number) => `Last ${n} on the tab:`,
   fallback: () => "I only do money, dear. Try \"I paid 40 for pizza\" or \"who owes what?\".",
   trouble: () => "My glasses slipped. Say that once more?",

@@ -9,6 +9,23 @@ export type Version = {
 
 export const VERSIONS: Version[] = [
   {
+    version: "1.5.0",
+    date: "2026-12-17",
+    title: "Corrections, not duplicates",
+    shipped: [
+      "\"Lunch is for 3 of us\", \"actually it was 70\", \"Maya wasn't there\": Penny changes your last expense instead of adding a second one",
+      "The same amount from the same person within 15 minutes is read as a clarification, never a double charge",
+      "Paybacks mentioned with an expense are caught even with a typo in the name",
+    ],
+    feedback: [
+      {
+        from: "The first real iMessage conversation, Dec 17",
+        note: "I bought lunch for T and L, spent 62.1, we should split … Lunch is for 3 of us",
+        change: "The follow-up was booked as a second $62.10 lunch paid by L. Now follow-ups amend the last entry, and a repeat of the same amount is treated as a clarification.",
+      },
+    ],
+  },
+  {
     version: "1.4.0",
     date: "2026-12-17",
     title: "One message can say it all",
