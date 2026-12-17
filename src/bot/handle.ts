@@ -11,9 +11,9 @@ const COUNTRY_CURRENCY: Record<string, Currency> = { "48": "PLN", "1": "USD", "4
 const EURO_CODES = ["30", "31", "32", "33", "34", "351", "352", "353", "356", "357", "358", "370", "371", "372", "385", "386", "39", "421", "43", "49"];
 
 export function currencyForCountry(country: string | null | undefined): Currency {
-  if (!country) return "EUR";
+  if (!country) return "USD";
   if (COUNTRY_CURRENCY[country]) return COUNTRY_CURRENCY[country];
-  return EURO_CODES.includes(country) ? "EUR" : "EUR";
+  return EURO_CODES.includes(country) ? "EUR" : "USD";
 }
 
 const PLACEHOLDER = /^Friend \d+$/;

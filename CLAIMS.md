@@ -5,8 +5,8 @@ Every public statement about Aunt Penny, the evidence behind it, and how to repr
 | Claim | Status | Evidence | Reproduce |
 |---|---|---|---|
 | Penny settles a tab in the provably minimum number of transfers | REPRODUCIBLE | `src/lib/ledger/settle.ts` (subset DP, `k − g` transfers); property test against an independent backtracking solver on 300 random tabs | `npm test` → `tests/ledger.test.ts` |
-| Every split sums to the total exactly, to the grosz/cent | REPRODUCIBLE | largest-remainder allocation in `src/lib/ledger/split.ts`; fast-check property test | `npm test` |
-| Penny understands holiday expense messages in English and Polish | REPRODUCIBLE | 39/40 (97.5%) on `eval/cases.json`; **14/15 (93.3%) on `eval/holdout.json`, written before the last prompt change and never used to tune it**. A keyword parser scores 13/40 and 2/15 | `npx tsx eval/run.mts all eval/cases.json`, then `eval/holdout.json` (needs `NEBIUS_API_KEY`); results in `eval/*.results.json` |
+| Every split sums to the total exactly, to the cent | REPRODUCIBLE | largest-remainder allocation in `src/lib/ledger/split.ts`; fast-check property test | `npm test` |
+| Penny understands holiday expense messages (English, plus some Polish) | REPRODUCIBLE | 39/40 (97.5%) on `eval/cases.json`; **14/15 (93.3%) on `eval/holdout.json`, written before the last prompt change and never used to tune it**. A keyword parser scores 13/40 and 2/15 | `npx tsx eval/run.mts all eval/cases.json`, then `eval/holdout.json` (needs `NEBIUS_API_KEY`); results in `eval/*.results.json` |
 | The model never does arithmetic | REPRODUCIBLE | the model returns a zod-validated intent (`src/bot/nlu.ts`); all money math is in `src/lib/` on integer minor units | read `src/bot/handle.ts` |
 | Receipts are read in about 1.5 s by an open model | VERIFIED-LIVE | `Qwen/Qwen3.8-27B` on Nebius Token Factory; latency and tokens/s are logged per call and shown under the browser chat | `/try` → send a sample receipt |
 | Every message is read by an open model on Nebius | VERIFIED-LIVE | `src/bot/llm.ts`; `/api/health` lists the model ids; the badge under `/try` shows the live call | `GET /api/health` |
@@ -16,7 +16,7 @@ Every public statement about Aunt Penny, the evidence behind it, and how to repr
 
 ## Not claimed
 
-- Penny does not move money, hold funds, or confirm that a bank transfer arrived; "I paid Tomek back" is taken at the sender's word.
-- One message with two payers ("Marta and I paid 50 each") is logged as one payment of the total; split it into two messages. This is the remaining miss in the eval.
+- Penny does not move money, hold funds, or confirm that a bank transfer arrived; "I paid Noah back" is taken at the sender's word.
+- One message with two payers ("Maya and I paid 50 each") is logged as one payment of the total; split it into two messages. This is the remaining miss in the eval.
 - Groups larger than 16 people with a non-zero balance get greedy matching, not the proven minimum.
 - SMS and RCS members don't see polls, stickers or effects.

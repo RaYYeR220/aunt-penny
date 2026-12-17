@@ -5,21 +5,21 @@ export const copy = {
   introDirect: () =>
     "Hello, love. I'm Aunt Penny. I keep the tab when a group shares costs, so nobody ends up quietly out of pocket.\nWhat should I call you?",
   introGroup: () =>
-    "Hello, all. I'm Aunt Penny, and I'll keep this group's tab.\nTell me who paid for what (\"I paid 120 for the tree\"), send me a receipt photo, or ask \"who owes what?\". Say \"I'm Kasia\" so I know who's who.",
+    "Hello, all. I'm Aunt Penny, and I'll keep this group's tab.\nTell me who paid for what (\"I paid 120 for the tree\"), send me a receipt photo, or ask \"who owes what?\". Say \"I'm Ava\" so I know who's who.",
   niceToMeet: (name: string) => `Lovely to meet you, ${name}.`,
   startHint: () =>
-    "Start a tab for your plan: \"new tab Christmas Eve\". Or add my number to your group chat and I'll keep it there.\nThen just tell me who paid: \"I paid 312 for the carp and wine\".",
+    "Start a tab for your plan: \"new tab Christmas Eve\". Or add my number to your group chat and I'll keep it there.\nThen just tell me who paid: \"I paid 312 for the turkey and wine\".",
   help: () =>
     [
       "Here's what I do:",
-      "• \"I paid 120 for the tree\" (add \"for me and Kasia\" or \"except Marta\" to narrow it)",
+      "• \"I paid 120 for the tree\" (add \"for me and Ava\" or \"except Maya\" to narrow it)",
       "• a receipt photo: everyone taps what they had",
       "• \"who owes what?\": the fewest transfers that settle everyone",
-      "• \"I paid Kasia back\": I tick it off",
-      "• \"my revolut is @kasia\": shown to whoever owes you",
+      "• \"I paid Ava back\": I tick it off",
+      "• \"my venmo is @ava\": passed privately to whoever owes you",
       "• \"undo\": takes back the last one",
     ].join("\n"),
-  whoAreYou: () => "Who's this, by the way? Tell me your name (\"I'm Kasia\") and I'll fix the label.",
+  whoAreYou: () => "Who's this, by the way? Tell me your name (\"I'm Ava\") and I'll fix the label.",
   expenseLogged: (o: { payer: string; amount: string; what: string; count: number; except: string[]; converted?: string }) => {
     const split = o.count === 1 ? "all on them" : `split ${o.count} ways`;
     const except = o.except.length ? ` (not ${o.except.join(", ")})` : "";
@@ -33,7 +33,7 @@ export const copy = {
     return `The tab: ${o.expenses} expense${o.expenses === 1 ? "" : "s"}, ${o.total}, ${o.people} people.\n${o.transfers} transfer${o.transfers === 1 ? "" : "s"} settle${o.transfers === 1 ? "s" : ""} everyone.${saved}`;
   },
   planLine: (from: string, to: string, amount: string, pay?: string) => `${from} → ${to}: ${amount}${pay ? `\n${pay}` : ""}`,
-  square: () => "Everyone's square. Not a grosz out of place.",
+  square: () => "Everyone's square. Not a cent out of place.",
   emptyTab: () => "Nothing on the tab yet. Tell me who paid for what.",
   paidLogged: (from: string, to: string, amount: string, left: number) =>
     `Ticked off: ${from} → ${to}, ${amount}.${left > 0 ? ` ${left} to go.` : ""}`,

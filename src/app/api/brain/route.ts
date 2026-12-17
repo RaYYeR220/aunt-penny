@@ -12,10 +12,10 @@ export const maxDuration = 60;
 const Body = z.object({
   session: z.string().regex(/^[a-zA-Z0-9_-]{6,64}$/),
   persona: z.string().min(1).max(24),
-  currency: z.enum(CURRENCIES).default("PLN"),
+  currency: z.enum(CURRENCIES).default("USD"),
   messageId: z.string().max(80).optional(),
   text: z.string().max(500).optional(),
-  image: z.enum(["wigilia", "brooklyn"]).optional(), // the browser demo may only send the bundled sample receipts
+  image: z.enum(["chicago", "brooklyn"]).optional(), // the browser demo may only send the bundled sample receipts
   vote: z.object({ pollMessageId: z.string().max(80), optionId: z.string().max(100), added: z.boolean() }).optional(),
   people: z.array(z.string().min(1).max(24)).max(8).optional(),
 });

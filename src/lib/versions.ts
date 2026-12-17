@@ -26,7 +26,7 @@ export const VERSIONS: Version[] = [
     shipped: [
       "Photograph the bill: Penny reads every line and posts a native iMessage poll so each person taps what they had",
       "Shared dishes split between whoever tapped them; service, tax and tip spread in proportion",
-      "Try it in the browser with a Kraków dinner receipt or a Brooklyn pizza one",
+      "Try it in the browser with a Chicago holiday dinner receipt or a Brooklyn pizza one",
     ],
   },
   {
@@ -35,9 +35,9 @@ export const VERSIONS: Version[] = [
     title: "Penny keeps the tab",
     shipped: [
       "Add Penny's number to an iMessage group, or open a shared tab and invite people with one link",
-      "\"I paid 312 for the carp and wine, everyone except Marta\": logged with a tapback, split exactly to the grosz",
+      "\"I paid 312 for the turkey and wine, everyone except Maya\": logged with a tapback, split exactly to the cent",
       "\"who owes what?\": the provably smallest set of transfers, each line @mentioning who pays",
-      "\"I paid Tomek back\": the plan line gets a ✅ sticker; the last one sets off confetti",
+      "\"I paid Noah back\": the plan line gets a ✅ sticker; the last one sets off confetti",
       "Euro, dollar and pound expenses convert at the ECB rate of the day",
       "A browser version of the same group chat at /try, for anyone without an iPhone",
     ],

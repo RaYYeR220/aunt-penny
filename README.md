@@ -12,12 +12,12 @@ Add Aunt Penny's number to an iMessage group. Tell her who paid for what, send h
 
 | You text | Penny does |
 |---|---|
-| `paid 312 for the carp and wine, everyone except Marta` | Logs it with a 👍 tapback and splits it to the grosz between the right people |
+| `paid 312 for the turkey and wine, everyone except Maya` | Logs it with a 👍 tapback and splits it to the cent between the right people |
 | a receipt photo | Reads every line, posts a native iMessage poll so each person taps what they had, spreads tax, tip or service pro rata |
 | `who owes what?` | Replies with the provably smallest set of transfers, one message per transfer, @mentioning who pays |
-| `I paid Tomek back` | Peels a ✅ sticker onto that line of the plan; the last one sets off confetti |
-| `my revolut is @kasia` | Shows your pay link next to the transfers owed to you |
-| `paid €40 for mulled wine` | Converts at the ECB rate of the day into the tab's currency |
+| `I paid Noah back` | Peels a ✅ sticker onto that line of the plan; the last one sets off confetti |
+| `my venmo is @ava` | Passes your pay link privately to whoever owes you |
+| `paid €40 for mulled wine` | Converts at the ECB rate of the day into the tab's currency (USD, EUR, GBP, PLN) |
 | `new tab Christmas Eve` | Opens a shared tab and returns an invite link for people outside the group chat |
 
 Friends without iMessage join the same tab from its web page: pick your name, tell Penny what you paid, tick your receipt items, mark your transfers sent. The group chat hears about it.
@@ -30,7 +30,7 @@ The property tests check the result against an independent backtracking solver o
 
 ## Does it understand people?
 
-On 40 hand-labelled holiday messages in English and Polish, Penny reads 39 correctly (97.5%); on 15 held-out messages written before the last prompt change, 14 (93.3%). A keyword parser that grabs the first number and assumes the sender paid scores 32.5% and 13.3%. Cases, grader and results are in `eval/`; every claim is listed with its evidence in [CLAIMS.md](CLAIMS.md).
+On 40 hand-labelled holiday messages (English, plus a few in Polish), Penny reads 39 correctly (97.5%); on 15 held-out messages written before the last prompt change, 14 (93.3%). A keyword parser that grabs the first number and assumes the sender paid scores 32.5% and 13.3%. Cases, grader and results are in `eval/`; every claim is listed with its evidence in [CLAIMS.md](CLAIMS.md).
 
 ## How it works
 
@@ -86,7 +86,7 @@ npm test
 - Native polls, stickers, tapbacks and effects are iMessage features. SMS and RCS members get plain text and can use the tab page.
 - The number is a Linq sandbox line: someone has to text it first before it can reply.
 - Above 16 people with a non-zero balance the plan falls back to greedy matching (still correct, maybe not minimal).
-- One message with two payers ("Marta and I paid 50 each") is booked as one payment; send two messages.
+- One message with two payers ("Maya and I paid 50 each") is booked as one payment; send two messages.
 
 ## License
 
