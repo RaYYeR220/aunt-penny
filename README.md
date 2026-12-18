@@ -7,6 +7,8 @@ Add Aunt Penny's number to an iMessage group. Tell her who paid for what, send h
 - Live: https://aunt-penny.vercel.app
 - Try it without an iPhone: https://aunt-penny.vercel.app/try
 - Changelog: https://aunt-penny.vercel.app/progress
+- Text her: +1 (415) 294-5092 on iMessage
+- Review in five minutes: [JUDGES.md](JUDGES.md)
 
 ## What it does
 
