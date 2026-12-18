@@ -1,5 +1,7 @@
 # Review Aunt Penny in five minutes
 
+Demo video (55 s): https://youtu.be/HbCZGJZ-LA0
+
 ## 1. Text her (iPhone, 1 minute)
 
 Text **hi** to **+1 (415) 294-5092**. Tell her your name, then try:
