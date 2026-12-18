@@ -156,3 +156,26 @@ describe("settle", () => {
     expect(minTransfers(balances(expenses))).toHaveLength(2);
   });
 });
+
+describe("ski cabin example (shared with the Untangler page)", () => {
+  const all = ["Ava", "Ben", "Cleo", "Dan", "Eve", "Finn", "Gus"];
+  const exp = (id: string, payer: string, dollars: number, who: string[]) => ({ id, payer, owed: splitEqual(toMinor(dollars), who) });
+  const expenses = [
+    exp("deposit", "Ben", 280, all),
+    exp("groceries", "Finn", 20, ["Dan", "Ben"]),
+    exp("cocoa", "Eve", 70, all),
+    exp("dinner", "Cleo", 240, ["Ava", "Eve", "Dan", "Finn", "Ben", "Gus"]),
+    exp("fuel", "Eve", 240, ["Cleo", "Eve", "Dan", "Ben", "Gus", "Finn"]),
+    exp("wax", "Ava", 35, all),
+  ];
+
+  it("needs 31 paybacks one by one, 6 biggest-first, and exactly 4 at the minimum", () => {
+    const bal = balances(expenses);
+    expect(bal).toEqual({ Ava: -6000, Ben: 13500, Cleo: 14500, Dan: -14500, Eve: 17500, Finn: -11500, Gus: -13500 });
+    expect(naiveTransferCount(expenses)).toBe(31);
+    expect(greedyTransfers(bal)).toHaveLength(6);
+    const best = minTransfers(bal);
+    expect(best).toHaveLength(4);
+    expect(Object.values(apply(bal, best)).every((v) => v === 0)).toBe(true);
+  });
+});

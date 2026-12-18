@@ -9,6 +9,16 @@ export type Version = {
 
 export const VERSIONS: Version[] = [
   {
+    version: "1.7.0",
+    date: "2026-12-18",
+    title: "See the maths",
+    shipped: [
+      "Penny's Untangler at /untangler: add people and costs, compare three ways to settle (one by one, biggest first, fewest possible) side by side, see who pays whom, tick payments off. Built in Shelled",
+      "Ski cabin example: seven friends, six costs. 31 paybacks one by one, 6 with the usual biggest-first shortcut, 4 at the true minimum. The same numbers come out of Penny's own engine (a test pins them)",
+      "People who text Penny are counted on the Merry Shipmas users board as a one-way hash, never the number",
+    ],
+  },
+  {
     version: "1.6.0",
     date: "2026-12-18",
     title: "Never a dead end",

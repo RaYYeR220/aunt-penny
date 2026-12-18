@@ -30,6 +30,8 @@ Most split apps pair the biggest debtor with the biggest creditor until everyone
 
 The property tests check the result against an independent backtracking solver on random balances, and check that every plan zeroes every balance and never emits a zero transfer.
 
+To see the difference, open [Penny's Untangler](https://aunt-penny.vercel.app/untangler) and load the ski cabin example: seven friends, six costs, 31 paybacks one by one, 6 with biggest-first, 4 at the minimum. The Untangler was built in Shelled; its source is in [`untangler/`](untangler/).
+
 ## Does it understand people?
 
 On 40 hand-labelled holiday messages (English, plus a few in Polish), Penny reads 39 correctly (97.5%); on a fresh held-out set of 12 that was never used to tune the prompt, all 12. A keyword parser that grabs the first number and assumes the sender paid scores 32.5% and 16.7%. Cases, grader and results are in `eval/`; every claim is listed with its evidence in [CLAIMS.md](CLAIMS.md).

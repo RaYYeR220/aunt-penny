@@ -26,8 +26,9 @@ https://aunt-penny.vercel.app/try plays a group of four. Switch who you are, sen
 | Every version and the feedback behind it | https://aunt-penny.vercel.app/progress |
 | Every claim with its evidence and how to reproduce it | [CLAIMS.md](CLAIMS.md) |
 | Minimum-transfer solver and its property tests | `src/lib/ledger/settle.ts`, `tests/ledger.test.ts` |
+| The three settle plans side by side (31 / 6 / 4 on the ski cabin example), built in Shelled | https://aunt-penny.vercel.app/untangler, source in `untangler/` |
 | Intent eval: cases, grader, results | `eval/` |
 | Open models on Nebius Token Factory | `src/bot/llm.ts` (calls `https://api.tokenfactory.nebius.com/v1` with `NEBIUS_TEXT_MODEL` / `NEBIUS_VISION_MODEL` from env); `src/bot/nlu.ts`, `src/bot/receipt.ts` |
 | Linq webhook: signature, dedupe, fast ACK | `src/app/api/linq/webhook/route.ts`, `src/channels/verify.ts`, `src/channels/linq.ts` |
 
-Run it locally: `npm install && npm test` (33 tests, no network needed).
+Run it locally: `npm install && npm test` (38 tests, no network needed).

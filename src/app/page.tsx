@@ -102,6 +102,9 @@ export default function Home() {
             <p className="mt-7 max-w-[560px] text-[17px] leading-relaxed text-ink-2">
               Most split apps match the biggest debtor with the biggest creditor and hope. Penny looks for every group of people whose debts cancel out among themselves, so the plan is the true minimum, not a good guess. The arithmetic is plain code in whole cents; the language model only reads what people write.
             </p>
+            <a href="/untangler/" className="mt-7 inline-flex items-center gap-2 text-[15px] text-accent hover:underline">
+              See it on a seven-person ski trip: 31 paybacks become 4 <span aria-hidden>→</span>
+            </a>
           </div>
           <div className="rounded-[26px] border border-line bg-win p-6 sm:p-8">
             <div className="flex items-baseline justify-between gap-4 text-[13px] text-ink-3">
