@@ -19,6 +19,10 @@ export const viewport: Viewport = { themeColor: "#0a0a0b", colorScheme: "dark" }
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${chat.variable} ${mono.variable} h-full antialiased`}>
+      <head>
+        {/* Merry Shipmas visitor counter: no keys, counts each browser once. */}
+        <script defer src="https://app.merryshipmas.com/u.js" data-project="aunt-penny" />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
