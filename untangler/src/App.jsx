@@ -37,6 +37,7 @@ function greedy(balance) {
 }
 function fewest(balance) {
   const names = Object.keys(balance), active = names.map((name, i) => ({ name, i, value: balance[name] })).filter(x => x.value !== 0);
+  if (active.length > 12) return greedy(balance); // exact search is exponential: never run it past the 8-person cap
   const n = active.length, full = (1 << n) - 1, sums = Array(1 << n).fill(0);
   for (let mask = 1; mask <= full; mask++) { const bit = mask & -mask, i = Math.log2(bit); sums[mask] = sums[mask ^ bit] + active[i].value; }
   const groups = Array(1 << n).fill(null); groups[0] = [];
@@ -49,6 +50,18 @@ function fewest(balance) {
   const result = [];
   zeroGroups.forEach(mask => { const local = {}; for (let i = 0; i < n; i++) if (mask & (1 << i)) local[active[i].name] = active[i].value; result.push(...greedy(local)); });
   return result;
+}
+// A shared link is untrusted input: keep only well-formed state within the app's own limits.
+function sanitize(saved) {
+  if (!saved || typeof saved !== 'object') return null;
+  const people = [...new Set((Array.isArray(saved.people) ? saved.people : []).filter(p => typeof p === 'string' && p.trim() && p.length <= 40))].slice(0, 8);
+  const known = new Set(people);
+  const expenses = (Array.isArray(saved.expenses) ? saved.expenses : []).slice(0, 200)
+    .filter(e => e && known.has(e.payer) && Number.isInteger(e.amount) && e.amount > 0 && e.amount <= 1e10 && Array.isArray(e.sharers) && e.sharers.length > 0 && e.sharers.every(x => known.has(x)))
+    .map(e => ({ id: String(e.id ?? uid()).slice(0, 24), description: String(e.description ?? '').slice(0, 120), payer: e.payer, amount: e.amount, sharers: [...new Set(e.sharers)] }));
+  const step = ['people', 'expenses', 'plans', 'settle'].includes(saved.step) ? saved.step : 'people';
+  const selectedPlan = ['one', 'biggest', 'fewest'].includes(saved.selectedPlan) ? saved.selectedPlan : 'fewest';
+  return { people, expenses, step, selectedPlan };
 }
 function money(cents) { return `$${(Math.abs(cents) / 100).toFixed(2)}`; }
 function encode(data) { try { return btoa(unescape(encodeURIComponent(JSON.stringify(data)))); } catch { return ''; } }
@@ -67,7 +80,7 @@ export default function App() {
   const [editingPerson, setEditingPerson] = useState(null);
   const [editingPersonValue, setEditingPersonValue] = useState('');
 
-  useEffect(() => { const saved = decode(location.hash.slice(1)); if (saved) { setPeople(saved.people || []); setExpenses(saved.expenses || []); setStep(saved.step || 'people'); setSelectedPlan(saved.selectedPlan || 'fewest'); } }, []);
+  useEffect(() => { const saved = sanitize(decode(location.hash.slice(1))); if (saved) { setPeople(saved.people || []); setExpenses(saved.expenses || []); setStep(saved.step || 'people'); setSelectedPlan(saved.selectedPlan || 'fewest'); } }, []);
   useEffect(() => { const payload = encode({ people, expenses, step, selectedPlan }); if (payload && window.location.hash.slice(1) !== payload) window.location.hash = payload; }, [people, expenses, step, selectedPlan]);
   const balance = useMemo(() => balances(people, expenses), [people, expenses]);
   const plans = useMemo(() => ({ one: oneByOne(expenses), biggest: greedy(balance), fewest: fewest(balance) }), [balance, expenses]);
