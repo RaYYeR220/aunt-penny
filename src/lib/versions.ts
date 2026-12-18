@@ -9,6 +9,34 @@ export type Version = {
 
 export const VERSIONS: Version[] = [
   {
+    version: "1.6.0",
+    date: "2026-12-18",
+    title: "Never a dead end",
+    shipped: [
+      "The browser demo no longer depends on browser storage, so it works inside embedded and privacy-locked windows",
+      "If anything breaks, you get a way back (try again, or open the demo) instead of an error page; a missing page points to the demo too",
+      "\"What's next?\" and \"what's left?\" answer with the transfers still to make",
+      "In your own thread Penny talks to you: \"You → Noah: $20\", \"You're owed $30 overall\"",
+    ],
+    feedback: [
+      {
+        from: "@daiwik, Merry Shipmas tester, Dec 17",
+        note: "I tried in browser, and I simply kept seeing an error page instead, and could not actually see how your project worked.",
+        change: "The demo ran inside the reviewers' embedded window during a redeploy and could fall over. It now runs without storage, and any failure shows a recovery page with the demo one tap away.",
+      },
+      {
+        from: "@akamarkman, Merry Shipmas tester, Dec 17",
+        note: "When I use the web chat box, after sending the first message, the window said page can't find, so the web version is not working.",
+        change: "Re-tested the chat inside the same sandboxed, credentialless frame the review panel uses: first message, reply and tab link all load. Not-found now has its own page that leads back into the chat.",
+      },
+      {
+        from: "A real iMessage conversation, Dec 17",
+        note: "What's next",
+        change: "Penny answered \"I only do money\". Now \"what's next?\" gets the remaining transfers.",
+      },
+    ],
+  },
+  {
     version: "1.5.0",
     date: "2026-12-17",
     title: "Corrections, not duplicates",

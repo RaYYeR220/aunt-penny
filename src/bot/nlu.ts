@@ -69,7 +69,7 @@ export function quickIntent(text: string): Intent | { kind: "join"; code: string
   if (join) return { kind: "join", code: join[1].toUpperCase(), key: join[2] ?? null };
   if (/^(help|\?|what can you do\??)$/i.test(t)) return { kind: "help" };
   if (/^(penny[,!:]?\s*)?(undo|scratch that|delete (that|the last( one)?))[.!]*$/i.test(t)) return { kind: "undo" };
-  if (/^(penny[,!:]?\s*)?(who owes (what|who)|settle( up)?|balances?|the tab|how do we stand|what do i owe)\??[.!]*$/i.test(t)) return { kind: "plan" };
+  if (/^(penny[,!:]?\s*)?(who owes (what|who)|settle( up)?|balances?|the tab|how do we stand|what do i owe|what'?s next|what'?s left|what now|anything left)\??[.!]*$/i.test(t)) return { kind: "plan" };
   if (/^(penny[,!:]?\s*)?(done|that'?s everyone|all claimed|close (the )?receipt)[.!]*$/i.test(t)) return { kind: "claims_done" };
   return null;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { randomId, safeStorage } from "@/lib/safe-storage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WebAction } from "@/channels/web";
 import { THUMB_SVG, TICK_SVG, fireConfetti } from "@/components/ThreadHero";
@@ -28,10 +29,10 @@ const REACTION_GLYPH: Record<string, string> = { like: "👍", love: "❤️", l
 
 function sessionId(): string {
   const key = "penny-session";
-  let id = localStorage.getItem(key);
+  let id = safeStorage.get(key);
   if (!id) {
-    id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
-    localStorage.setItem(key, id);
+    id = randomId(10);
+    safeStorage.set(key, id);
   }
   return id;
 }
@@ -148,7 +149,7 @@ export function GroupChat({ currency = "USD" }: { currency?: "USD" | "EUR" | "GB
   }
 
   function reset() {
-    localStorage.removeItem("penny-session");
+    safeStorage.remove("penny-session");
     setSession(sessionId());
     setBubbles([]);
     setTab(null);

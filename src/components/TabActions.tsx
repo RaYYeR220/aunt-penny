@@ -1,5 +1,6 @@
 "use client";
 
+import { randomId, safeStorage } from "@/lib/safe-storage";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
@@ -20,16 +21,16 @@ export function TabActions({ code, k, members, receipt, plan }: { code: string; 
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let id = localStorage.getItem("penny-browser");
+    let id = safeStorage.get("penny-browser");
     if (!id) {
-      id = Array.from(crypto.getRandomValues(new Uint8Array(18)), (x) => x.toString(16).padStart(2, "0")).join("");
-      localStorage.setItem("penny-browser", id);
+      id = randomId(18);
+      safeStorage.set("penny-browser", id);
     }
     setBrowser(id);
   }, []);
 
   useEffect(() => {
-    const saved = localStorage.getItem(storageKey);
+    const saved = safeStorage.get(storageKey);
     if (saved && members.some((m) => m.id === saved)) setMe(saved);
   }, [storageKey, members]);
 
@@ -48,7 +49,7 @@ export function TabActions({ code, k, members, receipt, plan }: { code: string; 
 
   function choose(id: string) {
     setMe(id);
-    localStorage.setItem(storageKey, id);
+    safeStorage.set(storageKey, id);
   }
 
   async function join() {

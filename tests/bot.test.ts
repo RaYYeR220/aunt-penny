@@ -304,7 +304,7 @@ describe("tab page (web) participation", () => {
     await store.setChatTab(`tabweb:${tabId}`, tabId);
 
     const out = await handle({ ...msg({ who: "web-marta", text: "I paid 96 for pierogi", chatId: `tabweb:${tabId}`, isGroup: false }), channel: "web", actAs: marta.id }, d);
-    expect(texts(out)[0]).toContain("Marta paid 96 zł for pierogi, split 2 ways");
+    expect(texts(out)[0]).toContain("You paid 96 zł for pierogi, split 2 ways");
     const note = out.find((a) => a.kind === "notify");
     expect(note && note.kind === "notify" && note.chatId).toBe("group-1");
 
@@ -379,8 +379,9 @@ describe("pay details in direct threads", () => {
     await as("Anna", "dm-anna", "my revolut is @anna");
     await as("Anna", "dm-anna", "paid 300 for the cabin");
     const ben = texts(await as("Ben", "dm-ben", "who owes what?")).join("\n");
-    expect(ben).toMatch(/Ben → Anna: 100 zł\nrevolut\.me\/anna/);
+    expect(ben).toMatch(/You → Anna: 100 zł\nrevolut\.me\/anna/);
     expect(ben).not.toMatch(/Cleo → Anna: 100 zł\nrevolut/);
+    expect(ben).toMatch(/Cleo → Anna: 100 zł/);
   });
 });
 
@@ -444,5 +445,12 @@ describe("follow-ups correct the last expense instead of adding one", () => {
     const exps = await store.listExpenses(tabId);
     expect(exps).toHaveLength(1);
     expect(exps[0].amountMinor).toBe(12000);
+  });
+});
+
+describe("small talk that is really about the tab", () => {
+  it("answers 'what's next' with what is still owed", async () => {
+    const { quickIntent } = await import("@/bot/nlu");
+    for (const t of ["What's next", "whats left?", "what now", "anything left?"]) expect(quickIntent(t)).toEqual({ kind: "plan" });
   });
 });

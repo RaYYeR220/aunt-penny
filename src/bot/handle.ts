@@ -289,7 +289,7 @@ async function onExpense(ctx: Ctx, intent: Extract<Intent, { kind: "expense" }>,
   const bal = await tabBalances(ctx, tab);
   const lines = [
     copy.expenseLogged({
-      payer: payer.name,
+      payer: label(ctx, payer),
       amount: formatMoney(amountMinor, currency),
       what: row.description,
       count: among.length,
@@ -297,7 +297,7 @@ async function onExpense(ctx: Ctx, intent: Extract<Intent, { kind: "expense" }>,
       converted: currency !== base ? formatMoney(baseMinor, base) : undefined,
     }),
     ...paidBack,
-    copy.position(payer.name, bal[payer.id] ?? 0, base),
+    copy.position(label(ctx, payer), bal[payer.id] ?? 0, base),
   ];
   if (isPlaceholder(me)) lines.push(copy.whoAreYou());
   ctx.out.push({ kind: "text", text: lines.join(" ").replace(". Who's", ".\nWho's") });
@@ -340,6 +340,13 @@ export function cleanDescription(d: string): string {
 }
 
 const isBrowserDemo = (inb: InboundMessage) => inb.channel === "web" && inb.chatId.startsWith("web:");
+
+/** In a one-to-one thread Penny talks to you, not about you: "You → Noah", "Noah → you". */
+function label(ctx: Pick<Ctx, "inb" | "me">, member: Pick<Member, "id" | "name"> | undefined, start = true): string {
+  if (!member) return "?";
+  if (!ctx.inb.isGroup && ctx.me && member.id === ctx.me.id) return start ? "You" : "you";
+  return member.name;
+}
 
 async function tabBalances(ctx: Ctx, tab: Tab) {
   const [exps, sets] = await Promise.all([ctx.deps.store.listExpenses(tab.id), ctx.deps.store.listSettlements(tab.id)]);
@@ -415,7 +422,7 @@ async function onPlan(ctx: Ctx) {
         } else pay = copy.payLinkAsk(to?.name ?? "?");
       }
     }
-    const line = copy.planLine(from?.name ?? "?", to?.name ?? "?", formatMoney(t.minor, tab.baseCurrency), pay);
+    const line = copy.planLine(label(ctx, from), label(ctx, to, false), formatMoney(t.minor, tab.baseCurrency), pay);
     const mention =
       ctx.inb.isGroup && fromPerson?.handle && from ? { handle: fromPerson.handle, start: 0, length: from.name.length } : undefined;
     ctx.out.push({ kind: "text", text: line, mention, ref: { kind: "transfer", data: { tabId: tab.id, from: t.from, to: t.to, minor: t.minor } } });
@@ -447,10 +454,10 @@ async function onPaid(ctx: Ctx, intent: Extract<Intent, { kind: "paid" }>) {
   else if (ctx.inb.messageId) ctx.out.push({ kind: "sticker", messageId: ctx.inb.messageId, emoji: "✅" });
   const left = minTransfers(await tabBalances(ctx, tab));
   if (left.length === 0) {
-    ctx.out.push({ kind: "text", text: copy.paidLogged(from.name, to.name, formatMoney(minor, tab.baseCurrency), 0) });
+    ctx.out.push({ kind: "text", text: copy.paidLogged(label(ctx, from), label(ctx, to, false), formatMoney(minor, tab.baseCurrency), 0) });
     ctx.out.push({ kind: "text", text: copy.allSquare(), effect: { type: "screen", name: "confetti" } });
   } else {
-    ctx.out.push({ kind: "text", text: copy.paidLogged(from.name, to.name, formatMoney(minor, tab.baseCurrency), left.length) });
+    ctx.out.push({ kind: "text", text: copy.paidLogged(label(ctx, from), label(ctx, to, false), formatMoney(minor, tab.baseCurrency), left.length) });
   }
 }
 
@@ -605,7 +612,7 @@ async function onAmend(ctx: Ctx, intent: Extract<Intent, { kind: "amend" }>) {
   const bal = await tabBalances(ctx, tab);
   ctx.out.push({
     kind: "text",
-    text: `${copy.amended({ payer: payer.name, amount: formatMoney(amountMinor, last.currency), what: description, names: among.map((m) => (m.id === ctx.me?.id ? "you" : m.name)) })} ${copy.position(payer.name, bal[payer.id] ?? 0, tab.baseCurrency)}`,
+    text: `${copy.amended({ payer: label(ctx, payer), amount: formatMoney(amountMinor, last.currency), what: description, names: among.map((m) => (m.id === ctx.me?.id ? "you" : m.name)) })} ${copy.position(label(ctx, payer), bal[payer.id] ?? 0, tab.baseCurrency)}`,
   });
 }
 

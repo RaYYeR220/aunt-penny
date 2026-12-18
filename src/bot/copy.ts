@@ -28,7 +28,17 @@ export const copy = {
   },
   alreadyPaid: (who: string, amount: string) => `${who} already paid back ${amount}.`,
   position: (name: string, minor: number, c: Currency) =>
-    minor > 0 ? `${name} is owed ${formatMoney(minor, c)} overall.` : minor < 0 ? `${name} owes ${formatMoney(-minor, c)} overall.` : `${name} is square.`,
+    name === "You"
+      ? minor > 0
+        ? `You're owed ${formatMoney(minor, c)} overall.`
+        : minor < 0
+          ? `You owe ${formatMoney(-minor, c)} overall.`
+          : "You're square."
+      : minor > 0
+        ? `${name} is owed ${formatMoney(minor, c)} overall.`
+        : minor < 0
+          ? `${name} owes ${formatMoney(-minor, c)} overall.`
+          : `${name} is square.`,
   planHeader: (o: { people: number; expenses: number; total: string; transfers: number; naive: number }) => {
     const saved = o.naive > o.transfers ? ` Paying back one by one would take ${o.naive}.` : "";
     return `The tab: ${o.expenses} expense${o.expenses === 1 ? "" : "s"}, ${o.total}, ${o.people} people.\n${o.transfers} transfer${o.transfers === 1 ? "" : "s"} settle${o.transfers === 1 ? "s" : ""} everyone.${saved}`;
