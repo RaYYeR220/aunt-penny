@@ -120,7 +120,7 @@ export function Footer() {
   );
 }
 
-/** Merry Shipmas visitor counter. Public pages only: tab and invite URLs carry a secret and never load it. */
+/** Merry Shipmas visitor counter. Landing and progress pages only: any page that renders tab or invite links (which carry a secret) never loads it. */
 export function VisitorCounter() {
   return <script defer src="https://app.merryshipmas.com/u.js" data-project="aunt-penny" />;
 }
