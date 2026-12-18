@@ -119,3 +119,8 @@ export function Footer() {
     </footer>
   );
 }
+
+/** Merry Shipmas visitor counter. Public pages only: tab and invite URLs carry a secret and never load it. */
+export function VisitorCounter() {
+  return <script defer src="https://app.merryshipmas.com/u.js" data-project="aunt-penny" />;
+}

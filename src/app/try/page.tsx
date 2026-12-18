@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Footer, Nav, StartButton } from "@/components/site";
+import { Footer, Nav, StartButton, VisitorCounter } from "@/components/site";
 import { GroupChat } from "@/components/GroupChat";
 
 export const metadata = { title: "Try Aunt Penny in your browser" };
@@ -14,6 +14,7 @@ export default function TryPage() {
   return (
     <>
       <Nav />
+      <VisitorCounter />
       <main className="mx-auto grid w-full max-w-[1240px] flex-1 items-start gap-14 px-[18px] pb-[clamp(80px,12svh,140px)] pt-[clamp(24px,7svh,88px)] sm:px-8 lg:grid-cols-[1fr_480px] lg:gap-20">
         <section className="order-2 max-w-[540px] lg:order-1 lg:pt-6">
           <h1 className="rv text-[40px] leading-[1.02] font-medium tracking-[-0.045em] text-balance sm:text-[56px]">The same Penny, in a browser group chat.</h1>

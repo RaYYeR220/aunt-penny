@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Footer, Nav } from "@/components/site";
+import { Footer, Nav, VisitorCounter } from "@/components/site";
 import { VERSIONS } from "@/lib/versions";
 
 export const metadata = { title: "Aunt Penny · changelog" };
@@ -8,6 +8,7 @@ export default function Progress() {
   return (
     <>
       <Nav />
+      <VisitorCounter />
       <main className="mx-auto w-full max-w-[880px] flex-1 px-[18px] pb-32 pt-[clamp(40px,10svh,120px)] sm:px-8">
         <h1 className="rv text-[44px] leading-none font-medium tracking-[-0.045em] sm:text-[64px]">Changelog</h1>
         <p className="rv mt-5 text-[17px] text-ink-2" style={{ "--i": 1 } as CSSProperties}>

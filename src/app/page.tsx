@@ -1,6 +1,6 @@
 import { Suspense, type CSSProperties } from "react";
 import Link from "next/link";
-import { Footer, LiveStats, ModelBadge, Nav, StartButton, smsHref } from "@/components/site";
+import { Footer, LiveStats, ModelBadge, Nav, StartButton, smsHref, VisitorCounter } from "@/components/site";
 import { ThreadHero } from "@/components/ThreadHero";
 
 const STEPS = [
@@ -28,6 +28,7 @@ export default function Home() {
   return (
     <>
       <Nav />
+      <VisitorCounter />
       <main className="w-full flex-1">
         {/* hero: copy sits in the middle of the first screen, the live thread peeks in below it */}
         <section className="px-[18px] sm:px-8">
