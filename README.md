@@ -74,6 +74,7 @@ npm test
 | `LINQ_PHONE_NUMBER` | Penny's number in E.164, used for `sms:` links |
 | `PERSON_HASH_SECRET` | Key for hashing handles |
 | `PUBLIC_BASE_URL` | Optional, the public origin for invite links |
+| `MS_INGEST_KEY` / `MS_PROJECT_ID` | Optional. Counts each iMessage sender once on the Merry Shipmas users board, as a keyed hash; unset means nothing is sent |
 
 ## Endpoints
 

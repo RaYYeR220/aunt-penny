@@ -4,6 +4,7 @@ import { runtimeDeps } from "@/bot/runtime";
 import { copy } from "@/bot/copy";
 import { executeLinq, startTyping, toInbound } from "@/channels/linq";
 import { redact, verifyStandardWebhook } from "@/channels/verify";
+import { countLinqUser } from "@/channels/telemetry";
 
 export const maxDuration = 60;
 
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
   after(async () => {
     const deps = runtimeDeps();
     if (inbound.type === "message") {
-      await startTyping(inbound.chatId);
+      await Promise.all([startTyping(inbound.chatId), countLinqUser(inbound.sender.handle)]);
       await deps.store.logTurn({ channel: "linq", chatRef: inbound.chatId.slice(0, 8), direction: "in", text: redact(inbound.text || "[photo]") }).catch(() => undefined);
     }
     try {
