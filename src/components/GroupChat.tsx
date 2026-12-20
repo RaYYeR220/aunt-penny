@@ -238,7 +238,14 @@ export function GroupChat({ currency = "USD" }: { currency?: "USD" | "EUR" | "GB
                     </a>
                   )}
                   {b.kind === "poll" && (
-                    <div className="relative w-[290px] max-w-full space-y-1.5 rounded-[19px] bg-bubble p-2 font-chat">
+                    <div
+                      className="relative w-[290px] max-w-full space-y-1.5 rounded-[19px] bg-bubble p-2 font-chat"
+                      title="On iPhone, Penny sends this as a native Messages poll through Linq, and votes come back to her as they're tapped."
+                    >
+                      <div className="flex items-baseline justify-between gap-2 px-1.5 pt-0.5 pb-0.5 text-[11px] text-ink-3">
+                        <span className="font-medium tracking-wide uppercase">iMessage poll</span>
+                        <span>tap what you had</span>
+                      </div>
                       {b.options.map((o) => {
                         const on = o.voters.includes(persona);
                         return (

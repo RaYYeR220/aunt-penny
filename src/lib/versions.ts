@@ -9,6 +9,21 @@ export type Version = {
 
 export const VERSIONS: Version[] = [
   {
+    version: "1.8.0",
+    date: "2026-12-20",
+    title: "Say what's real",
+    shipped: [
+      "The receipt poll in the browser demo is labelled \"iMessage poll\": on iPhone, Penny sends a native Messages poll through Linq and hears each tap as a vote",
+    ],
+    feedback: [
+      {
+        from: "talos-ii, Merry Shipmas tester, Dec 20",
+        note: "In the browser demo, I noticed a UI element within a message that shouldn't exist in iMessage.",
+        change: "It does exist: the item list is a real iMessage poll, created through Linq's polls API, and every tap arrives as a vote webhook. The browser demo never said so. Now the poll carries an \"iMessage poll\" label and a note on how it works on iPhone.",
+      },
+    ],
+  },
+  {
     version: "1.7.0",
     date: "2026-12-18",
     title: "See the maths",
